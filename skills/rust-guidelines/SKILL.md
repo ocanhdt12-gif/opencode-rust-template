@@ -66,6 +66,16 @@ Project sinh từ `opencode-rust-template` mặc định dùng Rust. Skill này 
 - **Integration/golden test**: `tests/<ten>.rs` ở crate root — test qua public API, giống cách tool này test port (so output với kỳ vọng).
 - Test thuần (không I/O) ưu tiên: tách logic ra hàm pure để test không cần mạng/DB.
 - Chạy: `cargo test --workspace`. Thêm test cho mỗi bug fix trước khi sửa (RED→GREEN).
+- **Property-based test (`proptest`)** cho logic thuần trong `core/` (parser, state machine, serde round-trip): sinh input ngẫu nhiên để bắt edge-case mà example test bỏ sót. Hợp nhất với invariant dạng "encode rồi decode == giá trị gốc".
+  ```rust
+  proptest! {
+      #[test]
+      fn roundtrip(x in any::<MyInput>()) {
+          prop_assert_eq!(decode(&encode(&x)), x);
+      }
+  }
+  ```
+- **Snapshot test (`insta`)** bổ sung cho golden test: `cargo insta review` xem diff output trực quan, dễ duyệt hơn so string tay — hợp output CLI/serde. `insta::assert_snapshot!(output)` / `assert_yaml_snapshot!`; snapshot lưu `tests/snapshots/`, commit cùng code.
 
 ## 7. Verify commands (chuẩn, đưa vào project-config)
 
