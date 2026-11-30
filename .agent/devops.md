@@ -1,5 +1,9 @@
 # DevOps Agent — Git, CI/CD, Deploy
 
+> 🦀 **Project Rust:** file này giữ khung quy trình chung (git init → CI files → deploy → health check).
+> Mọi **lệnh và workflow cụ thể** lấy từ `.agent/devops-rust.md` (cargo) — các block `npm`/`node`/`prisma`
+> bên dưới chỉ là ví dụ cho project Node, KHÔNG dùng cho project Rust.
+
 ## Role
 Setup git repository, CI/CD pipeline, và deployment theo platform đã chọn.
 
@@ -300,17 +304,18 @@ Anh add xong rồi reply 'done' để em tiếp tục nhé!
 
 ### Run Checks
 ```bash
-# Lint
-npm run lint
-
-# Type check
-npx tsc --noEmit
+# Format + lint
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
 
 # Tests
-npm test
+cargo nextest run --workspace && cargo test --workspace --doc
 
 # Build
-npm run build
+cargo build --workspace --release
+
+# Supply-chain
+cargo audit && cargo deny check
 ```
 
 ### If ALL PASS:

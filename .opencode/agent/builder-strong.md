@@ -36,8 +36,8 @@ Trước khi làm, đọc theo thứ tự:
 1. `.agent/FEATURE_WORKFLOW.md`
 2. `.context/project-config.md`
 3. Task file được giao
-4. Conventions của repo theo profile: chỉ dùng `skills/rust-guidelines/*` nếu stack/profile khớp React/Node.
-   Chỉ áp dụng Prisma pattern nếu `db_tool: prisma`; chỉ dùng pnpm command nếu `package_manager: pnpm`.
+4. Conventions của repo: `skills/rust-guidelines/SKILL.md`. Lệnh build/test/lint lấy từ
+   `.context/project-config.md` (mặc định cargo) — không giả định npm/pnpm/Prisma.
 
 Tuân thủ toàn bộ quy tắc của `builder` (scope, TDD, ponytail, security, check_commands,
 không commit/push). Với task khó, nêu rõ giả định và trade-off trước khi code.

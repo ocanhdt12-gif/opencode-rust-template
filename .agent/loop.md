@@ -126,7 +126,7 @@
 │  • Task file                         │
 │  • .context/error-memory.md          │
 │  • Related existing code             │
-│  • skills/rust-guidelines/patterns.md   │
+│  • skills/rust-guidelines/SKILL.md   │
 └──────────────┬──────────────────────┘
                ▼
 ┌─────────────────────────────────────┐
@@ -182,8 +182,7 @@ TRƯỚC KHI làm bất cứ gì:
 Read:
 - Task file hiện tại — initial build: `tasks/<slug>/layer-{N}-task-{NN}.md`; change hậu-build: `tasks/<feature|bug>-<slug>/phase-<N>-task-<NN>.md`
 - .context/error-memory.md (avoid past mistakes)
-- skills/rust-guidelines/conventions.md (style guide)
-- skills/rust-guidelines/patterns.md (implementation patterns)
+- skills/rust-guidelines/SKILL.md (conventions + implementation patterns)
 - Related source files (if modifying existing code)
 - .context/design-spec.md (nếu task liên quan UI/screen)
 - skills/rust-guidelines/design-tokens.md (nếu task liên quan UI/screen)

@@ -330,9 +330,10 @@ opencode-rust-template/
 │   # ── Tầng A (điều phối AI, copy nguyên từ template gốc) ──
 ├── AGENTS.md                      # router
 ├── opencode.jsonc
-├── .opencode/{agent,command}/     # 9 agent + 12 command
+├── .opencode/{agent,command}/     # 9 agent (builder · builder-strong · reviewer · design · graph · spec-init · spec-publisher · spec-validator · change-request) + 12 command
 ├── .agent/                        # workflow prompt-level (loop, brainstorm, graph, devops…)
 ├── skills/                        # skill (gồm rust-guidelines)
+├── tools/                         # agent-live.mjs + progress-write.mjs (helper Node ghi .context/*.json cho loop + dashboard)
 ├── spec/  ·  tasks/  ·  .devops/  ·  .claude/
 └── .context/
     ├── project-config.rust.md     # mẫu cấu hình Rust stack

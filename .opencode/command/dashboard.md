@@ -8,11 +8,20 @@ Chạy **Vibe Code Studio** — văn phòng pixel isometric 2.5D (PixiJS) xem tr
 
 ## Chạy
 
+Template Rust **không kèm** `tools/vibe-studio/` (~95MB asset, UI TypeScript). Lần đầu lấy từ template web
+(thư mục đã nằm trong `.gitignore`):
+
 ```bash
+# lần đầu — lấy vibe-studio về tools/
+git clone --depth 1 git@github.com:ocanhdt12-gif/opencode-project-template.git /tmp/opt \
+  && cp -r /tmp/opt/tools/vibe-studio tools/ && rm -rf /tmp/opt
+
 cd tools/vibe-studio
 npm install        # lần đầu
 npm run dev
 ```
+
+Hai helper ghi state (`tools/agent-live.mjs`, `tools/progress-write.mjs`) **đã có sẵn** trong template (cần Node ≥ 20).
 
 Mở **http://localhost:5173/studio.html** (cổng bận thì Vite tự nhảy 5174… — xem dòng `Local:`).
 Server nghe `0.0.0.0` nên máy khác cùng LAN mở được bằng `http://<ip-máy>:5173/studio.html`.

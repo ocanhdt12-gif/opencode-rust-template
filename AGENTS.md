@@ -25,7 +25,7 @@
 | "project cũ chưa có spec", "dựng spec từ code", thừa kế codebase | **Spec Init (reverse-engineer)** → `/spec-init` — đọc code → dựng spec + scope (chạy 1 lần đầu) |
 | "config dự án", "setup thông tin", "brainstorm", "clear yêu cầu", sửa branch/package/verify commands/DB/models/deploy | **Brainstorm** → `/brainstorm` — đọc spec/code → clear yêu cầu + design doc + ghi `.context/project-config.md` |
 | "chia task", "chia layer", "lập kế hoạch triển khai", "breakdown" | **Graph** → `/graph` — chia spec/design thành layer/task theo dependency + layer-plan diagram |
-| "deploy", "CI/CD", "git init", "build/release" | **DevOps** → `.agent/devops.md` — git init + CI/CD files + deploy staging→prod + health check |
+| "deploy", "CI/CD", "git init", "build/release" | **DevOps** → `.agent/devops.md` + `.agent/devops-rust.md` (lệnh cargo cụ thể) — git init + CI/CD files + deploy staging→prod + health check |
 | "rollback", "revert", "checkpoint" | **Rollback** → `.agent/rollback.md` — tag `layer-N-done` + revert strategy |
 | "design", "thiết kế UI", "design tokens", "screen spec", "làm đẹp" | **Design** → `/design` — sinh design tokens + screen specs (`design-spec.md`) trước khi chia layer |
 | thực thi task đã có | **Loop** → `.agent/loop.md` (ReAct: Read → Plan → Act → Observe; task độc lập chạy **song song** theo worktree, **dispatcher tự merge** bằng `opencode-tools dispatch`) |
@@ -53,6 +53,7 @@ Không rõ intent → hỏi 1 câu ngắn để phân loại, đừng đoán.
 | `/spec-init` | Project CŨ đã có code nhưng **chưa có spec** (legacy/thừa kế) | Reverse-engineer: scan code → dựng `SPECIFICATIONS.md` + `spec/` + `spec/test-scope/current.json` (risk `high`). Read-only, chạy 1 lần |
 | `/brainstorm` | **Chốt/sửa config dự án** sau `/spec-init` (vd branch, package manager, verify commands, DB, models, deploy). Chạy lại để update | Đọc spec/code + config hiện có → hỏi user theo nhóm → ghi `.context/project-config.md` + sync quyền verify command. `/brainstorm <nhóm>` chỉ sửa 1 nhóm. KHÔNG commit/push |
 | `/resume` | Mở session mới **làm tiếp** việc đang dở | Đọc Run Journal → reconcile đĩa → thực hiện `next`. **KHÔNG** classify/phase-plan lại (§ Session Handoff) |
+| `/dashboard` | Xem trực quan agent nào đang làm task nào | Mở Vibe Code Studio (`tools/vibe-studio/`) — trang **chỉ đọc** `.context/agents-live.json` + `progress.json`, không can thiệp loop |
 
 ---
 
@@ -78,7 +79,7 @@ Không rõ intent → hỏi 1 câu ngắn để phân loại, đừng đoán.
 | **5f** | Compact context | — | `.agent/context-manager.md` | — | `.context/compressed-summary.md` | mỗi 3 task + hết layer |
 | **5g** | Hết layer → review phase | **`spec-validator`** | `.agent/spec-validator.md` | — | phase report | ⏸ **checkpoint sau mỗi layer** — Layer N+1 chỉ unlock khi Layer N PASS + user duyệt |
 | **5h** | Hết layer cuối (initial build) → bàn giao test-scope | **`spec-publisher`** | `.agent/spec-publish.md` | — | `spec/test-scope/current.json` (trigger: initial-build, scopeVersion +1) + `spec/CHANGELOG.md` | commit kèm close-out |
-| **6** | Git init / CI-CD / deploy | — | `.agent/devops.md` (+ `.devops/templates/*`) | — | git repo, `.github/workflows/*` (gen **trước** push), deploy staging→prod | ⏸ **approve production deploy** |
+| **6** | Git init / CI-CD / deploy | — | `.agent/devops.md` + `.agent/devops-rust.md` (+ `.devops/templates/*`) | — | git repo, `.github/workflows/*` (gen **trước** push), deploy staging→prod | ⏸ **approve production deploy** |
 | **7** | Rollback khi fail | — | `.agent/rollback.md` | — | tag `layer-N-done`, revert về checkpoint | notify human |
 
 **Bàn giao runtime:** mỗi lần gọi subagent → ghi Run Journal **write-ahead** (`.context/runs/<type>-<slug>-<phaseTask>.md`), in `▶ START` trước / `✅ DONE` sau (§ Session Handoff). **Agent attribution:** banner + mọi kết quả trả ra phải ghi rõ agent đang thực thi — `▶ START [agent: builder]`, `✅ DONE [agent: reviewer]`.
