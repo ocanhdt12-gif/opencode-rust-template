@@ -17,6 +17,7 @@ folder này (OWASP API, BOLA/IDOR, JWT) vẫn đúng về **nguyên tắc**; fil
   cargo deny check                 # advisories + licenses + bans + sources
   ```
 - Commit `Cargo.lock` cho binary → build reproducible, audit đúng version thật.
+- **Dependency cooldown** (Cargo 1.100+): `.cargo/config.toml` đặt `registry.global-min-publish-age = "7 days"` → resolver bỏ qua version publish <7 ngày (trừ bản đã có trong `Cargo.lock`). Cần vá gấp: `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update -p <crate>`. Không ảnh hưởng `cargo install`.
 - `wildcards = "deny"` trong deny.toml: cấm version `"*"` trong Cargo.toml.
 
 ## 2. Secrets

@@ -269,6 +269,7 @@ Project sinh từ template này mặc định dùng Rust:
   cargo install cargo-audit cargo-deny
   cargo audit && cargo deny check
   ```
+- **Dependency cooldown** — [`.cargo/config.toml`](.cargo/config.toml) đặt `registry.global-min-publish-age = "7 days"` (Cargo 1.100+): version crate vừa publish <7 ngày bị resolver bỏ qua, giảm rủi ro bản độc hại bị gỡ sớm.
 - Hướng dẫn đầy đủ cho project con (auth/JWT Axum, BOLA/IDOR, secrets, input hardening):
   [`skills/security/rust-security.md`](skills/security/rust-security.md).
 

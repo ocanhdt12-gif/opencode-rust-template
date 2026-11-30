@@ -1,0 +1,6 @@
+# Dependency cooldown (Cargo 1.100+, RFC 3923): resolver bỏ qua version vừa publish < 7 ngày,
+# trừ khi đã nằm trong Cargo.lock. Chống supply-chain: bản độc hại thường bị gỡ trong vài ngày đầu.
+# Cargo < 1.100 bỏ qua key này (không lỗi). `cargo install` KHÔNG bị ảnh hưởng.
+# Cần gấp bản mới (vd vá CVE): CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update -p <crate>
+[registry]
+global-min-publish-age = "7 days"
