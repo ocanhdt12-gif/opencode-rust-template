@@ -247,7 +247,7 @@ Task type checklist:
 - Viết code theo conventions
 - Viết tests theo checklist trên
 - Chạy `<install_command from project-config>` nếu cần package mới; nếu chưa cấu hình/chưa có app code → `skip, no app configured`
-- Follow patterns theo stack trong `.context/project-config.md`; không áp dụng React/Node/Prisma nếu profile không khớp
+- Follow patterns theo stack trong `.context/project-config.md`; mặc định Rust/cargo, không tự thêm stack khác ngoài profile
 
 ### 4. Observe
 ```bash

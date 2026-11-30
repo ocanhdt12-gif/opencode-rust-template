@@ -37,8 +37,8 @@ Trước khi làm bất cứ gì, đọc theo thứ tự:
 3. Task file được giao (`tasks/**/phase-*-task-*.md` hoặc `tasks/**/layer-*-task-*.md`) — scope, acceptance criteria, files.
 
 > ⚡ **Chạy song song trong worktree:** dispatcher giao cho bạn 1 **git worktree riêng** (dispatcher đã `setup` sẵn). Bạn `cd` vào worktree đó làm việc — chỉ thấy file của mình, không đụng builder khác. Khi task PASS review → **commit TRONG worktree** (`git add <scope files>` + `git commit`), rồi **báo PASS/BLOCKED về dispatcher**. **KHÔNG** tự ghi `.context/progress.json`, **KHÔNG** merge/push — dispatcher lo gom. Nếu không được giao worktree (layer 1 task) → chạy như bình thường, không commit.
-4. Conventions của repo theo profile: chỉ dùng `skills/rust-guidelines/*` nếu stack/profile khớp React/Node.
-   Chỉ áp dụng Prisma pattern nếu `db_tool: prisma`; chỉ dùng pnpm command nếu `package_manager: pnpm`.
+4. Conventions của repo: `skills/rust-guidelines/SKILL.md`. Lệnh build/test/lint lấy từ
+   `.context/project-config.md` (mặc định cargo) — không giả định npm/pnpm/Prisma.
 
 Quy tắc bắt buộc:
 - **Chỉ sửa trong scope task.** Không drive-by refactor, không "improve" code lân cận
