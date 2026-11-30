@@ -68,6 +68,68 @@ fn git_try(root: &Path, args: &[&str]) -> (bool, String) {
     }
 }
 
+/// Read worktree hooks: `.context/project-config.json` wins, then `.md`.
+fn read_hooks(root: &Path) -> dispatch::Hooks {
+    let mut hooks = dispatch::Hooks::default();
+    if let Ok(raw) = std::fs::read_to_string(root.join(".context/project-config.json")) {
+        match serde_json::from_str::<serde_json::Value>(&raw) {
+            Ok(v) => {
+                let pick = |k: &str| {
+                    v.get(k)
+                        .and_then(|x| x.as_str())
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(str::to_string)
+                };
+                hooks.setup = pick("worktree_setup_cmd");
+                hooks.teardown = pick("worktree_teardown_cmd");
+            }
+            Err(e) => eprintln!("⚠ project-config.json không parse được: {e} — bỏ qua hook"),
+        }
+    }
+    if let Ok(md) = std::fs::read_to_string(root.join(".context/project-config.md")) {
+        let from_md = dispatch::parse_hooks(&md);
+        hooks.setup = hooks.setup.or(from_md.setup);
+        hooks.teardown = hooks.teardown.or(from_md.teardown);
+    }
+    hooks
+}
+
+/// Run a project hook via `sh -c` (cwd = worktree). `None` = not configured.
+/// A failing hook only warns — it must never block the build/merge flow.
+fn run_hook(cmd: Option<&str>, cwd: &Path, task: &str, slug: &str, label: &str) -> Option<bool> {
+    let cmd = cmd?;
+    let res = Command::new("sh")
+        .arg("-c")
+        .arg(cmd)
+        .current_dir(cwd)
+        .env("WORKTREE_PATH", cwd)
+        .env("TASK_ID", task)
+        .env("WORKTREE_SLUG", slug)
+        .output();
+    match res {
+        Ok(o) if o.status.success() => {
+            let out = String::from_utf8_lossy(&o.stdout);
+            if !out.trim().is_empty() {
+                eprintln!("{}", out.trim());
+            }
+            eprintln!("✓ {label} hook ok");
+            Some(true)
+        }
+        Ok(o) => {
+            eprintln!(
+                "⚠ {label} hook FAIL (bỏ qua, không chặn luồng): {}",
+                String::from_utf8_lossy(&o.stderr).trim()
+            );
+            Some(false)
+        }
+        Err(e) => {
+            eprintln!("⚠ {label} hook FAIL (bỏ qua, không chặn luồng): {e}");
+            Some(false)
+        }
+    }
+}
+
 fn find_unit_tasks(root: &Path, u: &dispatch::Unit) -> Vec<Task> {
     let tasks_root = root.join("tasks");
     if !tasks_root.is_dir() {
@@ -196,7 +258,21 @@ pub fn run(args: Args) -> anyhow::Result<()> {
             if !ok {
                 anyhow::bail!("tạo worktree lỗi: {err}");
             }
-            let out = json!({"task": task, "unit": unit, "worktree": wt, "branch": br, "base": ib});
+            // project hook: per-worktree DB / .env.local so parallel tasks don't share state
+            let hooks = read_hooks(&root);
+            let hook = run_hook(
+                hooks.setup.as_deref(),
+                &root.join(&wt),
+                &task,
+                &dispatch::task_slug(&task),
+                "worktree_setup",
+            );
+            let setup_hook = match hook {
+                Some(true) => "ok",
+                Some(false) => "FAILED (xem stderr)",
+                None => "skipped (chưa khai worktree_setup_cmd)",
+            };
+            let out = json!({"task": task, "unit": unit, "worktree": wt, "branch": br, "base": ib, "setupHook": setup_hook});
             println!("{}", serde_json::to_string_pretty(&out)?);
         }
         Action::Merge {
@@ -263,12 +339,29 @@ pub fn run(args: Args) -> anyhow::Result<()> {
             phase,
         } => {
             let u = dispatch::resolve_unit(layer.as_deref(), scope.as_deref(), phase.as_deref())?;
+            let hooks = read_hooks(&root);
             let (_, list) = git_try(&root, &["worktree", "list", "--porcelain"]);
             let mut removed = Vec::new();
             for block in list.split("\n\n") {
                 if let Some(line) = block.lines().find(|l| l.starts_with("worktree ")) {
                     let p = &line["worktree ".len()..];
                     if dispatch::worktree_belongs_to_unit(p, &u.unit) {
+                        // teardown hook BEFORE removal (drop temp DB, clean runtime files)
+                        let slug = Path::new(p)
+                            .file_name()
+                            .map(|s| s.to_string_lossy().to_string())
+                            .unwrap_or_default();
+                        let task_id = slug.replace("__", "/");
+                        let hook = run_hook(
+                            hooks.teardown.as_deref(),
+                            Path::new(p),
+                            &task_id,
+                            &slug,
+                            "worktree_teardown",
+                        );
+                        if hook == Some(false) {
+                            eprintln!("⚠ bỏ qua teardown lỗi cho {p} — vẫn xoá worktree");
+                        }
                         git_try(&root, &["worktree", "remove", "--force", p]);
                         removed.push(p.to_string());
                     }
@@ -293,7 +386,15 @@ pub fn run(args: Args) -> anyhow::Result<()> {
             }
             println!(
                 "{}",
-                serde_json::to_string_pretty(&json!({"unit": u.unit, "removed": removed}))?
+                serde_json::to_string_pretty(&json!({
+                    "unit": u.unit,
+                    "removed": removed,
+                    "teardownHook": if hooks.teardown.is_some() {
+                        "ran (xem stderr nếu lỗi)"
+                    } else {
+                        "skipped (chưa khai worktree_teardown_cmd)"
+                    },
+                }))?
             );
         }
         Action::Status => {

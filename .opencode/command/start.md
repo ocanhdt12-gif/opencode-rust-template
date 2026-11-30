@@ -17,6 +17,14 @@ Chạy **Project Start** — chuỗi khởi tạo **chạy liên tục** cho rep
 - Bước nào đã có kết quả rồi (spec/design/config/plan) → **dùng lại**, không chạy lại, không hỏi lại.
 - Nếu user muốn chạy lại 1 bước → chạy tay lệnh tương ứng (`/brainstorm`, `/design`, `/graph`) — đây là **manual override**, không phải bước bắt buộc trong chuỗi.
 
+## Điều kiện trước khi chạy (kiểm 1 lần)
+
+Luồng gọi binary `opencode-tools` (detect · perms · dispatch · sync). Trước bước 1 chạy `command -v opencode-tools`:
+- Có → đi tiếp.
+- Không có → build từ chính repo này rồi đưa vào PATH: `cargo build --release && cargo install --path crates/tools`
+  (không cài được thì gọi thẳng `./target/release/opencode-tools`). Build lỗi → **DỪNG**, báo user; không tự thay bằng lệnh khác.
+- Hai helper `tools/agent-live.mjs` + `tools/progress-write.mjs` cần Node ≥ 20 (`node --version`).
+
 ## Chuỗi (chạy tuần tự, tự chuyển bước)
 
 ```

@@ -8,15 +8,16 @@
 
 ```yaml
 # ── Git ──
-default_branch: main
-integration_prefix: layer   # layer-N-integration (initial build)
+target_branch: <target_branch>   # branch đích commit/push (vd staging) — brainstorm hỏi user
+forbidden_branch: main
+auto_push_after_pass: false
 
 # ── Package / source ──
 package_manager: cargo
 source_roots: [src]         # hoặc [crates/core, crates/server, crates/web] nếu workspace nhiều crate
 
 # ── Rust ──
-rust_edition: "2021"
+rust_edition: "2024"
 rust_toolchain: stable      # stable | nightly (chỉ nightly khi thật cần)
 workspace: true             # Cargo workspace (khuyến nghị kể cả 1 crate)
 web_backend: axum           # backend web mặc định

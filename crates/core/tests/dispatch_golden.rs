@@ -110,3 +110,36 @@ fn worktree_belongs_to_unit_matches_prefix() {
         "layer-1"
     ));
 }
+
+#[test]
+fn parse_hooks_inline_quoted_and_block() {
+    let md = "## Config\n\n```yaml\nworktree_setup_cmd: 'echo \"A=$WORKTREE_SLUG\" > .env.local'  # note\nworktree_teardown_cmd: |\n  rm -f .env.local\n  echo done\n```\n";
+    let h = dispatch::parse_hooks(md);
+    assert_eq!(
+        h.setup.as_deref(),
+        Some("echo \"A=$WORKTREE_SLUG\" > .env.local")
+    );
+    assert_eq!(h.teardown.as_deref(), Some("rm -f .env.local\necho done"));
+}
+
+#[test]
+fn parse_hooks_unset_values_are_none() {
+    for v in ["\"\"", "null", "<lệnh setup>", "", "# chưa khai", "~"] {
+        let md = format!("## Config\nworktree_setup_cmd: {v}   # comment\n");
+        assert_eq!(dispatch::parse_hooks(&md).setup, None, "value {v:?}");
+    }
+}
+
+#[test]
+fn parse_hooks_ignores_examples_outside_config_section() {
+    // The shipped project-config.md has example hooks in a later section;
+    // an unconfigured project must not run them.
+    let md = "## Config\n```yaml\nworktree_setup_cmd: \"\"\nworktree_teardown_cmd: \"\"\n```\n\n## Check commands\n```yaml\nworktree_setup_cmd: |\n  createdb x\nworktree_teardown_cmd: 'dropdb x'\n```\n";
+    assert_eq!(dispatch::parse_hooks(md), dispatch::Hooks::default());
+    // without a `## Config` heading the whole text is used
+    let bare = "worktree_setup_cmd: make db\n";
+    assert_eq!(
+        dispatch::parse_hooks(bare).setup.as_deref(),
+        Some("make db")
+    );
+}

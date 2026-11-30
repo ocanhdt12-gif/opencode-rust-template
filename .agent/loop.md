@@ -62,7 +62,7 @@
         → nếu `.context/project-config.md` khai `worktree_setup_cmd`, script tự chạy hook đó
           (cwd = worktree, env WORKTREE_PATH / TASK_ID / WORKTREE_SLUG) để tạo DB riêng
           + ghi `.env.local` riêng. Hook fail → chỉ cảnh báo, KHÔNG chặn build.
-   b. Spawn SONG SONG 1 builder/ task (sessions_spawn, context="isolated"):
+   b. Spawn SONG SONG 1 builder/ task (tool `task` của opencode → subagent `builder`; gọi nhiều `task` trong CÙNG một lượt để chạy song song, mỗi subagent có context riêng):
         task brief: "cd <worktree>; chạy FULL loop cho <task file>;
                      chỉ touch file trong scope; commit trong worktree;
                      KHÔNG ghi .context/progress.json; báo PASS/BLOCKED về."

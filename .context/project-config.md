@@ -19,7 +19,7 @@ branch_pattern: "<target_branch>" # default staging-direct; feature/<slug>|bug/<
 auto_push_after_pass: false    # ⚠️ KHÔNG phải "tự commit": commit sau PASS luôn BẮT BUỘC. Flag này chỉ = AUTO-PUSH: true = tự `git push origin <target_branch>` sau PASS; false = chỉ commit local, chờ user yêu cầu rõ.
 
 # ── Package / source ──
-package_manager: <none|pnpm|npm|yarn|bun>  # none/chưa điền = không hardcode lệnh
+package_manager: <cargo|none>  # template Rust: mặc định cargo (xem mẫu project-config.rust.md); none/chưa điền = không hardcode lệnh
 source_roots: []               # ví dụ: [src] hoặc [apps, packages]; [] nếu chưa có app code
 
 # ── Verify commands (null/placeholder = skip, no app configured) ──
@@ -35,7 +35,7 @@ build_command: null
 migration_command: null     # only used when db_tool != none and migration_required: true
 
 # ── Database ──
-db_tool: none                  # none | prisma | drizzle | other
+db_tool: none                  # none | sqlx | diesel | sea-orm | other
 migration_required: false      # true nếu cần migration versioned (chỉ khi db_tool != none)
 staging_db: <env var staging, vd DATABASE_URL_STAGING>   # TÊN ENV VAR, không phải connection string/secret
 prod_db: <env var production, vd DATABASE_URL_PROD>       # TÊN ENV VAR; phải khác staging_db

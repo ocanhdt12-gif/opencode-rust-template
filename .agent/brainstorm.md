@@ -23,6 +23,8 @@
 
 ### Bước 1: Đọc nguồn đã có
 1. Chạy `opencode-tools detect` → đọc JSON (package_manager, source_roots, commands, db_tool, warnings).
+   Lệnh không có → build trước: `cargo build --release && cargo install --path crates/tools` (xem `/start` § Điều kiện).
+   Giá trị mặc định cho stack này (verify commands cargo, DB, targets) lấy từ mẫu `.context/project-config.rust.md` — detect không trả field nào thì dùng mẫu, rồi confirm với user.
 2. Đọc `SPECIFICATIONS.md` (nếu có), `docs/**`, `spec/**`, `spec/changes/**` để **không hỏi lại** thứ đã có.
 3. Đọc `.context/project-config.md` hiện tại (nếu có) → biết field nào đã chốt / còn placeholder.
 
