@@ -67,13 +67,13 @@
                      chỉ touch file trong scope; commit trong worktree;
                      KHÔNG ghi .context/progress.json; báo PASS/BLOCKED về."
         ngay TRƯỚC khi spawn, đánh dấu agent đang sống (display-only):
-        node tools/agent-live.mjs enter --agent builder-<n> --role builder \
+        opencode-tools agent-live enter --agent builder-<n> --role builder \
           --task <layer-N/task-NN> --title "<task title>" --phase building \
           --worktree <worktree>
         (n = số thứ tự builder trong wave; lỗi ở lệnh này KHÔNG được chặn build)
    c. Đợi TẤT CẢ builder trong wave xong (PASS hoặc BLOCKED).
-      • builder PASS → node tools/agent-live.mjs leave --agent builder-<n>
-        rồi node tools/agent-live.mjs enter --agent reviewer-<n> \
+      • builder PASS → opencode-tools agent-live leave --agent builder-<n>
+        rồi opencode-tools agent-live enter --agent reviewer-<n> \
           --role reviewer --task <layer-N/task-NN> --title "<task title>" --phase review
         (gọi ngay trước khi spawn subagent reviewer; reviewer PASS → leave reviewer-<n>)
       • builder BLOCKED → leave builder-<n> (task quay về TODO)
@@ -87,7 +87,7 @@
 > `opencode-tools dispatch merge` + `cleanup`, không phải một subagent riêng.
 ```
 1. opencode-tools dispatch merge --layer N
-   → trước khi bắt đầu: node tools/agent-live.mjs enter --agent merger --role merger --phase merging
+   → trước khi bắt đầu: opencode-tools agent-live enter --agent merger --role merger --phase merging
      (nhãn HIỂN THỊ cho dashboard biết đang ở bước merge — dispatcher tự gọi, không spawn agent)
    → gom mọi branch wt/layer-N__* về integration branch layer-N-integration.
    → NẾU CONFLICT: script DỪNG + in task gây conflict.
@@ -97,22 +97,22 @@
    từng task pass riêng KHÔNG đảm bảo ghép lại pass.
    → FAIL: gọi error-analyzer, fix trên integration branch, commit, verify lại.
 3. Update `.context/progress.json` 1 LẦN — DÙNG HELPER, đừng tự viết JSON tay:
-     node tools/progress-write.mjs complete --task <layer-N/task-NN> \
+     opencode-tools progress complete --task <layer-N/task-NN> \
           --review "STRICT PASS" --round <R> [--report <review-report path>]
-     node tools/progress-write.mjs block --task <id> --reason "..."
-     node tools/progress-write.mjs set-layer --current <N+1> --total <M>
+     opencode-tools progress block --task <id> --reason "..."
+     opencode-tools progress set-layer --current <N+1> --total <M>
    Helper ghi atomic + dedupe theo task + tự xoá task khỏi inProgressTask/blockedTasks.
    (Schema `completedTasks` = mảng object `{task, review?, round?, report?, completedAt?}`.)
 4. Merge integration branch về nhánh chính của project (theo DevOps/git policy).
 5. opencode-tools dispatch cleanup --layer N  (xoá worktree + branch tạm)
    → nếu khai `worktree_teardown_cmd`, script chạy hook đó TRƯỚC khi xoá (drop DB tạm / dọn .env.local riêng)
-   → node tools/agent-live.mjs clear   (resets agents-live.json về rỗng)
+   → opencode-tools agent-live clear   (resets agents-live.json về rỗng)
 6. → context-manager compact (bước 7 cũ) → HUMAN CHECKPOINT → layer N+1.
 ```
 
 > 📺 **`agents-live.json` là file DISPLAY, không phải state.** `progress.json` vẫn là source of truth.
 > Mất/hỏng `agents-live.json` KHÔNG ảnh hưởng loop — dashboard tự fallback suy luận từ worktree.
-> Builder **vẫn KHÔNG** ghi `progress.json`; chỉ gọi `agent-live.mjs` (ghi 1 file riêng trong `.context/`).
+> Builder **vẫn KHÔNG** ghi `progress.json`; chỉ gọi `opencode-tools agent-live` (ghi 1 file riêng trong `.context/`).
 
 > Một task tại một thời điểm **chỉ trong phạm vi 1 builder** (1 worktree). Song song xảy ra **giữa các builder** của các task độc lập — không phải trong 1 builder.
 
@@ -321,10 +321,10 @@ git commit -m "feat(<feature|bug>-<slug>): phase-<N>-task-<NN> {short descriptio
 
 Ghi bằng helper (atomic, dedupe, đúng schema — không tự viết JSON tay):
 ```bash
-node tools/progress-write.mjs complete --task layer-1/task-02 \
+opencode-tools progress complete --task layer-1/task-02 \
      --review "STRICT PASS" --round 1 --report .context/review-reports/<...>.md
-node tools/progress-write.mjs block --task layer-1/task-03 --reason "..."
-node tools/progress-write.mjs set-layer --current 2 --total 5
+opencode-tools progress block --task layer-1/task-03 --reason "..."
+opencode-tools progress set-layer --current 2 --total 5
 ```
 ```json
 // .context/progress.json — schema: features[] / bugs[], activeWorkItem
@@ -391,7 +391,7 @@ Trước khi mark task DONE:
 4. **Max 3 retries** — sau đó đánh BLOCKED
 5. **Commit ngay khi PASS** — tạo rollback point
 6. **Không sửa code ngoài scope** — chỉ touch files trong task definition (worktree cô lập đã chặn vật lý, nhưng vẫn phải tự giới hạn đúng scope để merge sạch)
-10. **Builder không ghi state/không merge** — chỉ dispatcher ghi `progress.json` (qua `progress-write.mjs`) + gom branch. Conflict lúc merge → ghi `error-memory.md`, cho task đó chạy lại tuần tự.
+10. **Builder không ghi state/không merge** — chỉ dispatcher ghi `progress.json` (qua `opencode-tools progress`) + gom branch. Conflict lúc merge → ghi `error-memory.md`, cho task đó chạy lại tuần tự.
 7. **Dùng response helper chung** — MỌI API response phải đi qua `ok()`/`fail()`. Không bao giờ viết tay `res.json({token, user})` hay format tùy ý.
 8. **Test theo contract của client** — import types từ `src/shared/types/api.ts`, không hardcode shape.
 9. **Auth endpoints: test-first** — viết contract test trước khi implement.

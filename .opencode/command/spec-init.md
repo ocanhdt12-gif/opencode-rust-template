@@ -12,9 +12,9 @@
 ## Báo danh dashboard (prompt-level)
 `/spec-init` chạy trong session chính, hook `Agent` không bắt được, nên **tự gọi** đầu/cuối:
 ```bash
-node tools/agent-live.mjs enter --agent spec-init --role spec-init   # → Oracle, phase publishing
+opencode-tools agent-live enter --agent spec-init --role spec-init   # → Oracle, phase publishing
 # ... chạy flow ...
-node tools/agent-live.mjs leave --agent spec-init
+opencode-tools agent-live leave --agent spec-init
 ```
 Lỗi/thiếu file này KHÔNG chặn flow (dashboard là phụ).
 

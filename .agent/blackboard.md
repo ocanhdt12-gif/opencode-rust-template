@@ -69,12 +69,12 @@ Quản lý shared state cho toàn bộ hệ thống agents. File `.context/progr
 > ⚠️ Đừng tự viết JSON tay để ghi progress — dùng helper (atomic, dedupe, đúng schema):
 >
 > ```bash
-> node tools/progress-write.mjs complete --task layer-1/task-02 \
+> opencode-tools progress complete --task layer-1/task-02 \
 >      --review "STRICT PASS" --round 1 --report .context/review-reports/...
-> node tools/progress-write.mjs block --task layer-1/task-03 --reason "..."
-> node tools/progress-write.mjs in-progress --task layer-1/task-04
-> node tools/progress-write.mjs clear-in-progress
-> node tools/progress-write.mjs set-layer --current 2 --total 5
+> opencode-tools progress block --task layer-1/task-03 --reason "..."
+> opencode-tools progress in-progress --task layer-1/task-04
+> opencode-tools progress clear-in-progress
+> opencode-tools progress set-layer --current 2 --total 5
 > ```
 >
 > Helper tự tìm repo root qua `git rev-parse --git-common-dir` → chạy trong worktree vẫn ghi đúng
@@ -140,25 +140,25 @@ Dashboard (`tools/vibe-studio/`) cần biết **agent nào đang làm task nào,
 Vì vậy loop ghi thêm `.context/agents-live.json` qua helper:
 
 ```bash
-node tools/agent-live.mjs enter --agent builder-1 --role builder \
+opencode-tools agent-live enter --agent builder-1 --role builder \
   --task layer-1/task-02 --title "..." --phase building --worktree .worktrees/...
-node tools/agent-live.mjs leave --agent builder-1
-node tools/agent-live.mjs clear
+opencode-tools agent-live leave --agent builder-1
+opencode-tools agent-live clear
 ```
 
 `--role` nhận cả bộ ROLES: `builder|builder-strong|reviewer|merger|dispatcher|change-request|`
 `spec-validator|spec-publisher|design|graph|general-purpose|claude-code-guide`. Mapping role → nhân vật
-ở `tools/vibe-studio/src/live-state.ts`. Với Claude Code, hook `.claude/hooks/live-studio.mjs` tự `enter`/
+ở `tools/vibe-studio/src/live-state.ts`. Với Claude Code, hook `opencode-tools live` (hook) tự `enter`/
 `leave` cho chat (Eve) + subagent; builder/builder-strong/reviewer vẫn do loop tự lo để không trùng nhân vật.
 
 **Quan hệ với state thật:**
 
 | File | Vai trò |
 |---|---|
-| `.context/progress.json` | **Source of truth** — chỉ dispatcher ghi, 1 lần/layer (qua `progress-write.mjs`) |
+| `.context/progress.json` | **Source of truth** — chỉ dispatcher ghi, 1 lần/layer (qua `opencode-tools progress`) |
 | `.context/agents-live.json` | **Display-only** — ai đang ngồi đâu, KHÔNG phải state |
 
 - Mất/hỏng/không có `agents-live.json` → loop chạy bình thường, dashboard tự fallback suy luận từ worktree.
 - File nằm trong `.gitignore` (runtime), không commit.
-- Builder **vẫn không** ghi `progress.json` — chỉ gọi `agent-live.mjs`.
+- Builder **vẫn không** ghi `progress.json` — chỉ gọi `opencode-tools agent-live`.
 - `enter` upsert theo `--agent`; `leave` = release (dashboard cho biến mất); `clear` = reset đầu layer/khi idle.

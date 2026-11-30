@@ -4,7 +4,8 @@ Phiên bản **Rust** của template dự án opencode. Nó giữ **nguyên vẹ
 của `opencode-project-template` và chỉ đổi phần **machine tooling** + **stack mặc định của project con**
 từ Node/React sang **Rust**.
 
-> Trạng thái: **hoàn tất Pha 1–4.** Pha 5 (tùy chọn) còn để ngỏ — xem [Roadmap](#roadmap).
+> Trạng thái: **toàn bộ tooling là Rust** (binary `opencode-tools`, 8 lệnh con). Phần duy nhất không phải Rust là
+> dashboard **vibe-studio** (UI trình duyệt, TypeScript) — xem [Roadmap](#roadmap).
 
 ---
 
@@ -12,7 +13,7 @@ từ Node/React sang **Rust**.
 
 - [Ý tưởng: hai tầng](#ý-tưởng-hai-tầng)
 - [Cài đặt & build](#cài-đặt--build)
-- [`opencode-tools` — 6 lệnh con](#opencode-tools--6-lệnh-con)
+- [`opencode-tools` — 8 lệnh con](#opencode-tools--8-lệnh-con)
 - [Luồng điều phối AI (`/start`)](#luồng-điều-phối-ai-start)
 - [Dùng làm template cho dự án mới](#dùng-làm-template-cho-dự-án-mới)
 - [Stack mặc định của project con](#stack-mặc-định-của-project-con)
@@ -65,9 +66,9 @@ ln -s "$PWD/target/release/opencode-tools" ~/.local/bin/opencode-tools
 
 ---
 
-## `opencode-tools` — 6 lệnh con
+## `opencode-tools` — 8 lệnh con
 
-Một binary đa lệnh thay cho các script `.mjs` cũ. Mỗi lệnh giữ **đúng CLI contract** (flag, stdout, file sinh ra)
+Một binary đa lệnh thay cho các script/helper `.mjs` cũ. Mỗi lệnh giữ **đúng CLI contract** (flag, stdout, file sinh ra)
 của script nó thay thế, nên tầng A gọi như cũ mà không cần biết đã đổi ngôn ngữ.
 
 ```
@@ -81,7 +82,9 @@ opencode-tools <command> [options]
 | `perms` | `apply-verify-permissions.mjs` | Đồng bộ allow-rule của reviewer với verify command |
 | `sync` | `template-sync.mjs` | Kéo managed paths mới từ template canonical |
 | `dispatch` | `parallel-dispatch.mjs` | Chạy task song song qua git worktree-per-task |
-| `live` | `live-studio.mjs` | Hook vibe-studio: event enter/leave nhân vật |
+| `agent-live` | `agent-live.mjs` | Ghi `.context/agents-live.json` (agent nào đang làm gì) cho dashboard |
+| `progress` | `progress-write.mjs` | Ghi `.context/progress.json` an toàn (atomic, lock, dedupe) |
+| `live` | `live-studio.mjs` (hook) | Hook Claude Code: đọc payload stdin → enter/leave nhân vật |
 
 ### `detect` — dò profile dự án
 
@@ -115,8 +118,9 @@ opencode-tools perms --write    # ghi thật
 
 ### `sync` — đồng bộ với template canonical
 
-Chỉ ghi đè **managed paths** (`AGENTS.md`, `.agent/`, `.opencode/`, `scripts/`, `skills/`, 2 helper `tools/agent-live.mjs` + `tools/progress-write.mjs`). Không đụng code,
-spec, docs, `.env`, `package.json`… Nếu managed paths đang có thay đổi **chưa commit** → dừng, không ghi đè.
+Chỉ ghi đè **managed paths** (`AGENTS.md`, `.agent/`, `.opencode/`, `scripts/`, `skills/`). Không đụng code,
+spec, docs, `.env`, `tools/`… Nếu managed paths đang có thay đổi **chưa commit** → dừng, không ghi đè.
+`managedPaths` rỗng, `.`, tuyệt đối hoặc chứa `..` → **từ chối chạy** (rsync `--delete` lên đó sẽ xoá code project).
 
 ```sh
 opencode-tools sync                       # đồng bộ dự án hiện tại
@@ -143,18 +147,44 @@ opencode-tools dispatch status                         # liệt kê worktree + b
 
 Chế độ **change** (feature/bug) thay `--layer N` bằng `--scope <feature|bug>-<slug> --phase N`.
 
-### `live` — hook vibe-studio
+### `agent-live` — trạng thái agent cho dashboard
 
-Map event vòng đời opencode → action enter/leave nhân vật, in ra `<action> role-<agentId>`.
+Ghi `.context/agents-live.json` (file **chỉ để hiển thị**, `progress.json` mới là nguồn sự thật). Gọi được từ
+trong worktree — luôn ghi vào repo chính. Ghi atomic + lock thư mục nên nhiều builder song song không giẫm nhau.
 
 ```sh
-opencode-tools live UserPromptSubmit --agent builder    # → chat-enter role-builder
-opencode-tools live PreToolUse --tool Agent --agent reviewer  # → agent-enter role-reviewer
-opencode-tools live Stop                                # → chat-leave role-default
+opencode-tools agent-live enter --agent builder-1 --role builder \
+  --task layer-1/task-02 --title "REST API /users" --phase building --worktree .worktrees/layer-1__task-02
+opencode-tools agent-live leave --agent builder-1
+opencode-tools agent-live clear            # hết layer
 ```
 
-Mapping: `UserPromptSubmit→chat-enter` · `Stop→chat-leave` · `PreToolUse(Agent|SendMessage)→agent-enter` ·
-`PostToolUse(Agent)→agent-leave` · `SubagentStop→agent-leave`. Event không khớp → no-op.
+`--phase` bỏ trống → lấy theo role (reviewer → `review`, merger → `merging`…). Role/phase sai → exit 1.
+
+### `progress` — ghi `progress.json` an toàn
+
+Agent gọi lệnh này thay vì tự viết JSON tay. `completedTasks` luôn là mảng object, tự dedupe, tự gỡ task khỏi
+`inProgressTask`/`blockedTasks`. File hỏng (JSON lỗi) → **không ghi đè**, exit 2.
+
+```sh
+opencode-tools progress complete --task layer-1/task-02 --review "STRICT PASS" --round 1 [--report <path>]
+opencode-tools progress block --task layer-1/task-03 --reason "thiếu API key"
+opencode-tools progress in-progress --task layer-1/task-04
+opencode-tools progress clear-in-progress
+opencode-tools progress set-layer --current 2 --total 5
+```
+
+### `live` — hook Claude Code
+
+Khai trong `.claude/settings.json` (`opencode-tools live 2>/dev/null || true`). Đọc payload hook từ stdin rồi
+cập nhật `agents-live.json`: `UserPromptSubmit` → chat (Eve) vào · `Stop` → ra · `PreToolUse(Agent|Task)` → subagent
+vào · `PostToolUse` → ra (subagent chạy nền thì đợi `SubagentStop`) · `SendMessage` → subagent nền quay lại.
+builder/reviewer do loop tự báo nên hook bỏ qua. Không bao giờ in gì hay làm hỏng session (lỗi → exit 0).
+
+```sh
+echo '{"hook_event_name":"UserPromptSubmit","session_id":"s1","prompt":"hi"}' | opencode-tools live
+opencode-tools live --payload payload.json     # debug từ file
+```
 
 ---
 
@@ -209,7 +239,7 @@ user không phải gõ lại từng lệnh — reply `ok` là chạy tiếp.
 | **5c** | Root cause + fix | (`error-analyzer`) | `.agent/error-analyzer.md` | `superpowers/systematic-debugging` | `.context/error-memory.md` | retry max 3 → `BLOCKED` |
 | **5d** | Review độc lập | **`reviewer`** | `.agent/reviewer.md` | `aislop`, `anti-slop`, `open-code-review`, `impeccable` | `.context/review-reports/<feature\|bug>-<slug>-phase-<N>-task-<NN>-round-<R>-review.md` | PASS → 5e · FAIL → về 5a (max 2 vòng) |
 | **5e** | Close-out task | — | `.agent/loop.md`, `.agent/FEATURE_WORKFLOW.md` §6 + `.agent/workflows/state-commit.md` §2.8/§5 | — | Doc Impact/Reconcile → `progress.json` → **commit** (1 task = 1 commit) | — |
-| **5e-merge** | Gom các task song song → merge về integration branch + verify tổng thể + ghi `progress.json` 1 lần + cleanup worktree | **Dispatcher tự làm** (không spawn agent con) | `.agent/loop.md` (Merge steps) + `opencode-tools dispatch merge/cleanup` + `tools/progress-write.mjs` | — | integration branch layer-N + `progress.json` cập nhật | conflict → task đó chạy lại tuần tự |
+| **5e-merge** | Gom các task song song → merge về integration branch + verify tổng thể + ghi `progress.json` 1 lần + cleanup worktree | **Dispatcher tự làm** (không spawn agent con) | `.agent/loop.md` (Merge steps) + `opencode-tools dispatch merge/cleanup` + `opencode-tools progress` | — | integration branch layer-N + `progress.json` cập nhật | conflict → task đó chạy lại tuần tự |
 | **5f** | Compact context | — | `.agent/context-manager.md` | — | `.context/compressed-summary.md` | mỗi 3 task + hết layer |
 | **5g** | Hết layer → review phase | **`spec-validator`** | `.agent/spec-validator.md` | — | phase report | ⏸ **checkpoint sau mỗi layer** — Layer N+1 chỉ unlock khi Layer N PASS + user duyệt |
 | **5h** | Hết layer cuối (initial build) → bàn giao test-scope | **`spec-publisher`** | `.agent/spec-publish.md` | — | `spec/test-scope/current.json` (trigger: initial-build, scopeVersion +1) + `spec/CHANGELOG.md` | commit kèm close-out |
@@ -266,7 +296,7 @@ Project sinh từ template này mặc định dùng Rust:
 - **Web full-stack:** [Axum](https://github.com/tokio-rs/axum) (backend) + [Leptos](https://leptos.dev) (frontend WASM, SSR + hydrate).
 - **Async:** tokio. **Error:** `thiserror` (library) + `anyhow` (binary).
 - **Verify mặc định:** `cargo fmt --all --check` → `cargo clippy --workspace --all-targets -- -D warnings`
-  → `cargo build --workspace --release` → `cargo test --workspace`.
+  → `cargo build --workspace --release` → `cargo nextest run --workspace` (+ `cargo test --workspace --doc`).
 - Convention đầy đủ: [`skills/rust-guidelines/SKILL.md`](skills/rust-guidelines/SKILL.md).
 - Mẫu cấu hình: [`.context/project-config.rust.md`](.context/project-config.rust.md).
 
@@ -280,7 +310,7 @@ Project sinh từ template này mặc định dùng Rust:
 
 | Job | Bước |
 |-----|------|
-| `check` | `cargo fmt --check` → `clippy -D warnings` → `build --release` → `test` → monitoring gate (tìm health endpoint) |
+| `check` | `cargo fmt --check` → `clippy -D warnings` → `build --release` → `nextest run` → doctests → `machete` (dependency thừa) |
 | `security` | `cargo audit` (RustSec advisory) + `cargo deny check` (license/duplicate/nguồn crate) |
 
 ### Security (chuẩn hệ Rust)
@@ -316,7 +346,10 @@ Khi dựng dự án, DevOps agent dùng [`.agent/devops-rust.md`](.agent/devops-
 cargo fmt --all --check                                   # format
 cargo clippy --workspace --all-targets -- -D warnings     # lint (deny warnings)
 cargo build --workspace --release                         # build
-cargo test --workspace                                    # test (34 golden test)
+cargo nextest run --workspace                             # test (48 golden test) — giống CI
+cargo test --workspace --doc                              # doctests
+cargo machete --with-metadata                             # dependency khai mà không dùng
+cargo deny check                                          # license / advisory / nguồn crate
 ```
 
 **Golden test** so output của mỗi tool với kỳ vọng từ bản `.mjs` cũ:
@@ -327,10 +360,12 @@ cargo test --workspace                                    # test (34 golden test
 | `inventory_golden` | 5 |
 | `perms_golden` | 8 |
 | `sync_golden` | 5 |
-| `dispatch_golden` | 6 |
-| `live_golden` | 4 |
+| `dispatch_golden` | 9 |
+| `live_golden` | 6 |
+| `progress_golden` | 4 |
+| `util_golden` (config · fsx · clock) | 5 |
 
-CI (`.github/workflows/ci.yml`) chạy cả 4 bước trên mỗi push/PR.
+CI (`.github/workflows/ci.yml`) chạy đủ các bước trên mỗi push/PR — chạy local trước khi push để khỏi đỏ CI.
 
 Logic thuần (parse, phân loại, chia wave) tách khỏi I/O nên test không cần mạng/git; phần git/rsync là shell-out.
 
@@ -343,10 +378,10 @@ opencode-rust-template/
 ├── Cargo.toml                     # workspace
 ├── rust-toolchain.toml            # stable + clippy + rustfmt
 ├── crates/
-│   ├── core/                      # lib: config · detect · inventory · perms · sync · dispatch · live · git · fsx · log
-│   │   └── tests/                 # golden test (34)
-│   └── tools/                     # bin opencode-tools (6 subcommand)
-├── .github/workflows/ci.yml       # fmt + clippy -D warnings + build + test
+│   ├── core/                      # lib: config · detect · inventory · perms · sync · dispatch · live · progress · git · fsx · clock · log
+│   │   └── tests/                 # golden test (48)
+│   └── tools/                     # bin opencode-tools (8 subcommand)
+├── .github/workflows/ci.yml       # fmt + clippy -D warnings + build + nextest + machete · audit + deny
 ├── docs/ARCHITECTURE.md           # kiến trúc chi tiết
 │
 │   # ── Tầng A (điều phối AI, copy nguyên từ template gốc) ──
@@ -355,7 +390,7 @@ opencode-rust-template/
 ├── .opencode/{agent,command}/     # 9 agent (builder · builder-strong · reviewer · design · graph · spec-init · spec-publisher · spec-validator · change-request) + 12 command
 ├── .agent/                        # workflow prompt-level (loop, brainstorm, graph, devops…)
 ├── skills/                        # skill (gồm rust-guidelines)
-├── tools/                         # agent-live.mjs + progress-write.mjs (helper Node ghi .context/*.json cho loop + dashboard)
+├── tools/vibe-studio/             # (không commit — lấy khi cần qua /dashboard) dashboard TypeScript, phần duy nhất không phải Rust
 ├── spec/  ·  tasks/  ·  .devops/  ·  .claude/
 └── .context/
     ├── project-config.rust.md     # mẫu cấu hình Rust stack
@@ -366,7 +401,7 @@ opencode-rust-template/
 
 ## Quyết định thiết kế
 
-1. **vibe-studio giữ TypeScript** — UI trình duyệt, không ép sang Rust ở Pha 1. Chỉ port hook `live`.
+1. **vibe-studio giữ TypeScript** — UI trình duyệt. Mọi thứ ghi state cho nó (`agent-live`, `progress`, hook `live`) là Rust.
 2. **Web stack mặc định = full-stack Rust** — Axum + Leptos.
 3. **Tooling = một binary đa lệnh** `opencode-tools <subcommand>`.
 4. **Git = shell-out** tới binary `git` (không libgit2), khớp hành vi bản cũ.
@@ -381,5 +416,7 @@ opencode-rust-template/
 - [x] **Pha 3** — Rust-hóa stack project con: `detect` nhận `Cargo.toml`; verify mặc định `cargo …`;
   `skills/rust-guidelines/`; `.context/project-config.rust.md`.
 - [x] **Pha 4** — Copy tầng A, rewire 9 file gọi tooling (`node scripts/*.mjs` → `opencode-tools`), smoke test.
-- [ ] **Pha 5 (tùy chọn)** — Port script sprite của vibe-studio sang Rust (`image` crate).
+- [x] **Pha 5** — Port nốt helper Node: `agent-live.mjs` → `agent-live`, `progress-write.mjs` → `progress`,
+  hook `live-studio.mjs` → `live` (ghi state thật); viết nốt stub `config` + `fsx`; worktree hooks trong `dispatch`.
+- [ ] **Tùy chọn** — vibe-studio (UI + script sprite) vẫn TypeScript, chưa có kế hoạch port.
 ```

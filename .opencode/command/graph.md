@@ -9,9 +9,9 @@ Chạy **Graph (task/layer decomposition)** cho repo hiện tại. Thực thi `.
 ## Báo danh dashboard (prompt-level)
 `/graph` chạy trong session chính → **tự gọi** `enter`/`leave` (hook `Agent` không bắt được):
 ```bash
-node tools/agent-live.mjs enter --agent graph --role graph   # → Theo, phase orchestrating
+opencode-tools agent-live enter --agent graph --role graph   # → Theo, phase orchestrating
 # ... xong ...
-node tools/agent-live.mjs leave --agent graph
+opencode-tools agent-live leave --agent graph
 ```
 Lỗi/thiếu file này KHÔNG chặn flow.
 

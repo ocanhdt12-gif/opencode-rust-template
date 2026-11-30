@@ -24,9 +24,9 @@ Bạn là người **soi lỗi**, KHÔNG phải người sửa lỗi. Tuyệt đ
 ## Báo danh dashboard (prompt-level)
 `/bug-check` chạy trong session chính → **tự gọi** `enter`/`leave` (hook `Agent` không bắt được):
 ```bash
-node tools/agent-live.mjs enter --agent bug-check --role bug-check   # → Sherlock, phase debugging
+opencode-tools agent-live enter --agent bug-check --role bug-check   # → Sherlock, phase debugging
 # ... soi xong ...
-node tools/agent-live.mjs leave --agent bug-check
+opencode-tools agent-live leave --agent bug-check
 ```
 Lỗi/thiếu file này KHÔNG chặn việc soi.
 

@@ -8,12 +8,14 @@
 //! |------------|--------------------------------------|
 //! | dispatch   | scripts/parallel-dispatch.mjs        |
 //! | sync       | scripts/template-sync.mjs            |
-//! | detect     | scripts/detect-profile.mjs          |
-//! | inventory  | scripts/generate-inventory.mjs      |
+//! | detect     | scripts/detect-profile.mjs           |
+//! | inventory  | scripts/generate-inventory.mjs       |
 //! | perms      | scripts/apply-verify-permissions.mjs |
+//! | agent-live | tools/agent-live.mjs                 |
+//! | progress   | tools/progress-write.mjs             |
 //! | live       | .claude/hooks/live-studio.mjs        |
 //!
-//! Pha 1: CLI surface is complete; command bodies are stubs (exit non-zero).
+//! Only vibe-studio (browser dashboard, TypeScript) stays outside this binary.
 
 mod commands;
 
@@ -24,8 +26,8 @@ use clap::{Parser, Subcommand};
     name = "opencode-tools",
     version,
     about = "Rust tooling for opencode-rust-template (Tầng B).",
-    long_about = "Multi-command binary that ports the opencode template Node scripts to Rust. \
-Pha 1 scaffold: subcommands parse their real arguments but are not yet implemented."
+    long_about = "Multi-command binary that replaces the opencode template Node scripts and \
+helpers (dispatch, sync, detect, inventory, perms, agent-live, progress, live hook)."
 )]
 struct Cli {
     #[command(subcommand)]
@@ -59,7 +61,17 @@ enum Command {
     /// Legacy: scripts/apply-verify-permissions.mjs
     Perms(commands::perms::Args),
 
-    /// vibe-studio live hook: enter/leave events for agent characters.
+    /// Write .context/agents-live.json (enter/leave/clear) for the vibe-studio dashboard.
+    ///
+    /// Legacy: tools/agent-live.mjs
+    AgentLive(commands::agent_live::Args),
+
+    /// Safely update .context/progress.json (complete/block/in-progress/set-layer).
+    ///
+    /// Legacy: tools/progress-write.mjs
+    Progress(commands::progress::Args),
+
+    /// Claude Code hook: read the hook payload on stdin, update agents-live.json.
     ///
     /// Legacy: .claude/hooks/live-studio.mjs
     Live(commands::live::Args),
@@ -73,6 +85,8 @@ fn main() -> anyhow::Result<()> {
         Command::Detect(a) => commands::detect::run(a),
         Command::Inventory(a) => commands::inventory::run(a),
         Command::Perms(a) => commands::perms::run(a),
+        Command::AgentLive(a) => commands::agent_live::run(a),
+        Command::Progress(a) => commands::progress::run(a),
         Command::Live(a) => commands::live::run(a),
     }
 }

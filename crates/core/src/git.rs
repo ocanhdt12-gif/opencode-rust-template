@@ -44,3 +44,48 @@ pub fn worktrees(cwd: &Path) -> Result<Vec<String>> {
         .map(|s| s.to_string())
         .collect())
 }
+
+/// Main repo root for `dir`, resolving a git **worktree** back to the main repo
+/// (`--git-common-dir`), so every worktree writes the same `.context/*.json`.
+fn root_from_git(dir: &Path) -> Option<std::path::PathBuf> {
+    if let Ok(common) = git_output(
+        dir,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    ) && !common.is_empty()
+    {
+        return Path::new(&common).parent().map(Path::to_path_buf);
+    }
+    git_output(dir, &["rev-parse", "--show-toplevel"])
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(std::path::PathBuf::from)
+}
+
+/// Project root used by the state writers (`agent-live`, `progress`, `live`).
+///
+/// `explicit` (may be a worktree) → its main repo; else the main repo of the
+/// cwd; else the nearest ancestor containing `.git`; else the cwd.
+pub fn repo_root(explicit: Option<&Path>) -> std::path::PathBuf {
+    let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
+    if let Some(p) = explicit {
+        let p = if p.is_absolute() {
+            p.to_path_buf()
+        } else {
+            cwd.join(p)
+        };
+        return root_from_git(&p).unwrap_or(p);
+    }
+    if let Some(r) = root_from_git(&cwd) {
+        return r;
+    }
+    let mut dir = cwd.clone();
+    loop {
+        if dir.join(".git").exists() {
+            return dir;
+        }
+        if !dir.pop() {
+            break;
+        }
+    }
+    cwd
+}

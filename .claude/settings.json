@@ -3,22 +3,22 @@
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "node .claude/hooks/live-studio.mjs" }
+          { "type": "command", "command": "opencode-tools live 2>/dev/null || true" }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "node .claude/hooks/live-studio.mjs" }
+          { "type": "command", "command": "opencode-tools live 2>/dev/null || true" }
         ]
       }
     ],
     "PreToolUse": [
       {
-        "matcher": "Agent|Task",
+        "matcher": "Agent|Task|SendMessage",
         "hooks": [
-          { "type": "command", "command": "node .claude/hooks/live-studio.mjs" }
+          { "type": "command", "command": "opencode-tools live 2>/dev/null || true" }
         ]
       }
     ],
@@ -26,7 +26,14 @@
       {
         "matcher": "Agent|Task",
         "hooks": [
-          { "type": "command", "command": "node .claude/hooks/live-studio.mjs" }
+          { "type": "command", "command": "opencode-tools live 2>/dev/null || true" }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "opencode-tools live 2>/dev/null || true" }
         ]
       }
     ]

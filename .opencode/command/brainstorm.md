@@ -13,9 +13,9 @@ Chạy **Brainstorm** cho repo hiện tại: đọc spec/code đã có → **cle
 ## Báo danh dashboard (prompt-level)
 `/brainstorm` chạy trong session chính → **tự gọi** `enter`/`leave` (hook `Agent` không bắt được):
 ```bash
-node tools/agent-live.mjs enter --agent brainstorm --role brainstorm   # → Theo, phase planning
+opencode-tools agent-live enter --agent brainstorm --role brainstorm   # → Theo, phase planning
 # ... xong ...
-node tools/agent-live.mjs leave --agent brainstorm
+opencode-tools agent-live leave --agent brainstorm
 ```
 Lỗi/thiếu file này KHÔNG chặn flow.
 

@@ -9,9 +9,9 @@ Chạy **Design** cho repo hiện tại. Thực thi `.agent/design.md`:
 ## Báo danh dashboard (prompt-level)
 `/design` chạy trong session chính → **tự gọi** `enter`/`leave` (hook `Agent` không bắt được):
 ```bash
-node tools/agent-live.mjs enter --agent design --role design   # → Pixel, phase designing
+opencode-tools agent-live enter --agent design --role design   # → Pixel, phase designing
 # ... xong ...
-node tools/agent-live.mjs leave --agent design
+opencode-tools agent-live leave --agent design
 ```
 Lỗi/thiếu file này KHÔNG chặn flow.
 

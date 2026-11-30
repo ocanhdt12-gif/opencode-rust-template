@@ -15,9 +15,10 @@ default stack generated for child projects (React/Node → Rust).
   router, 9 agents under `.opencode/agent/`, commands `/start /change /graph /design
   /bug …`, `.agent/` workflows (loop, devops, rollback), `skills/`, `spec/`,
   `opencode.jsonc`. No programming language involved — copied verbatim in Pha 4.
-- **Layer B — Machine tooling (ported).** The code that executes: 5 `scripts/*.mjs`
-  plus the `.claude/hooks/live-studio.mjs` hook. Rewritten as the Rust binary
-  `opencode-tools`.
+- **Layer B — Machine tooling (ported).** The code that executes: 5 `scripts/*.mjs`,
+  the 2 state helpers `tools/agent-live.mjs` + `tools/progress-write.mjs`, and the
+  Claude Code hook `.claude/hooks/live-studio.mjs`. All rewritten as the Rust binary
+  `opencode-tools` (8 subcommands). No Node is needed to run the flow.
 
 Because Layer A invokes Layer B through a CLI + file I/O contract, porting B to
 Rust while preserving that contract keeps the whole flow working.
@@ -27,17 +28,21 @@ Rust while preserving that contract keeps the whole flow working.
 Single Cargo workspace:
 
 - `crates/core` — shared library:
-  - `config` — parse `.context/project-config.md`.
+  - `config` — parse `.context/project-config.md` (`## Config` section only).
   - `git` — shell-out helpers (decision #4): `git rev-parse`, worktree add/merge.
-  - `fsx` — atomic write + managed-path guard (only AGENTS.md, .agent/, .opencode/,
-    scripts/, skills/ are writable by sync).
+  - `fsx` — atomic write, `mkdir`-lock (3s stale), managed-path guard (only AGENTS.md,
+    .agent/, .opencode/, scripts/, skills/ are template-owned; sync refuses `.`/abs/`..`).
+  - `live` — agents-live.json state + Claude Code hook payload → enter/leave.
+  - `progress` — progress.json mutations (dedupe, legacy-string upgrade, never
+    overwrite a corrupt file).
+  - `clock` — JS-compatible ISO timestamps (no chrono).
   - `log` — output formatting matching the legacy `.mjs` (prefixes, dry-run notice,
     JSON vs `--md`).
 - `crates/tools` — binary `opencode-tools` (decision #3: one multi-command binary),
-  six subcommands mapping 1:1 to the legacy scripts.
+  eight subcommands mapping 1:1 to the legacy scripts/helpers.
 
-Dependencies: `clap` (derive) for the CLI, `serde`/`serde_json` for detect's JSON
-output, `anyhow`/`thiserror` for errors.
+Dependencies: `clap` (derive) for the CLI, `serde`/`serde_json` (`preserve_order`, so
+progress.json keeps its field order), `anyhow` for errors.
 
 ## Compatibility rules (so the flow never breaks)
 
@@ -59,7 +64,8 @@ output, `anyhow`/`thiserror` for errors.
 - New `skills/rust-guidelines/`: conventions, error handling (`thiserror`/`anyhow`),
   async (`tokio`), test layout.
 
-## Out of scope (Pha 1)
+## Out of scope
 
-- vibe-studio stays TypeScript (decision #1). Only its hook (`live`) is ported so it
-  can emit enter/leave events; sprite scripts may be ported in optional Pha 5.
+- vibe-studio stays TypeScript (decision #1): browser UI + sprite scripts. Everything
+  that WRITES the files it reads (`agent-live`, `progress`, the `live` hook) is Rust,
+  verified byte-for-byte against the old Node helpers (same JSON shape and exit codes).

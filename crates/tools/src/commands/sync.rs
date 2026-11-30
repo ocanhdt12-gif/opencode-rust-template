@@ -4,10 +4,10 @@
 //! `--no-config`. Only writes managed paths. Shell-out to git + rsync (decision #4).
 
 use clap::Args as ClapArgs;
-use opencode_core::log;
 use opencode_core::sync::{self, Change};
+use opencode_core::{fsx, log};
 use std::env;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 #[derive(ClapArgs)]
@@ -119,6 +119,20 @@ pub fn run(args: Args) -> anyhow::Result<()> {
                 log::info(&format!("   - {d}"));
             }
             anyhow::bail!("Commit hoặc stash trước rồi chạy lại (dùng --dry-run để xem trước).");
+        }
+    }
+
+    // guard: a managed path must stay inside the project and never be its root
+    for p in &r.managed {
+        if !fsx::is_safe_sync_path(p) {
+            anyhow::bail!(
+                "managedPaths chứa \"{p}\" — path rỗng/`.`/tuyệt đối/`..` bị cấm (sync có thể xoá code project)."
+            );
+        }
+        if !fsx::is_managed(Path::new(p)) {
+            log::warn(&format!(
+                "\"{p}\" nằm ngoài danh sách template-managed mặc định — vẫn sync theo .template-sync.json."
+            ));
         }
     }
 

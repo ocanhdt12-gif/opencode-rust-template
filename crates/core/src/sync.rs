@@ -20,20 +20,10 @@ pub const BRANCH: &str = "main";
 
 /// Default managed/report-only paths (match the legacy DEFAULTS).
 pub fn default_managed() -> Vec<String> {
-    // tools/*.mjs are listed as FILES (not the `tools` dir) so `--prune` can never
-    // delete a project's own `tools/vibe-studio/`.
-    [
-        "AGENTS.md",
-        ".agent",
-        ".opencode",
-        "scripts",
-        "skills",
-        "tools/agent-live.mjs",
-        "tools/progress-write.mjs",
-    ]
-    .iter()
-    .map(|s| s.to_string())
-    .collect()
+    ["AGENTS.md", ".agent", ".opencode", "scripts", "skills"]
+        .iter()
+        .map(|s| s.to_string())
+        .collect()
 }
 pub fn default_report_only() -> Vec<String> {
     vec!["opencode.jsonc".to_string()]

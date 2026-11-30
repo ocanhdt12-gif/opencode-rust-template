@@ -20,6 +20,7 @@ Project sinh từ `opencode-rust-template` mặc định dùng Rust. Skill này 
     web/                # (nếu có UI) Leptos app
   ```
 - Dependency version khai ở `[workspace.dependencies]`, crate con dùng `foo.workspace = true`. Một nguồn version duy nhất.
+- **Dependency cooldown** (`.cargo/config.toml`, Cargo 1.100+): crate/version publish < 7 ngày bị resolver bỏ qua (trừ bản đã có trong `Cargo.lock`). `cargo add`/`update` ra version cũ hơn mới nhất là **đúng chủ đích** — đừng gỡ config. Cần gấp bản vá CVE: `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update -p <crate>` và ghi lý do vào commit.
 - Module theo tính năng, không theo loại (`user/`, không `models/ handlers/`). Mỗi file một trách nhiệm rõ.
 
 ## 2. Error handling

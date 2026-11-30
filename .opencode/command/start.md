@@ -23,7 +23,7 @@ Luồng gọi binary `opencode-tools` (detect · perms · dispatch · sync). Tr�
 - Có → đi tiếp.
 - Không có → build từ chính repo này rồi đưa vào PATH: `cargo build --release && cargo install --path crates/tools`
   (không cài được thì gọi thẳng `./target/release/opencode-tools`). Build lỗi → **DỪNG**, báo user; không tự thay bằng lệnh khác.
-- Hai helper `tools/agent-live.mjs` + `tools/progress-write.mjs` cần Node ≥ 20 (`node --version`).
+- State (`progress.json`, `agents-live.json`) ghi qua chính binary này: `opencode-tools progress …` / `opencode-tools agent-live …` — không cần Node. (Node chỉ cần khi mở dashboard `/dashboard`.)
 
 ## Chuỗi (chạy tuần tự, tự chuyển bước)
 
@@ -56,7 +56,7 @@ Luồng gọi binary `opencode-tools` (detect · perms · dispatch · sync). Tr�
      → mỗi task 1 **git worktree riêng** → spawn N subagent `builder` song song, mỗi con chạy FULL loop
        → PASS → gọi subagent `reviewer` review độc lập → commit trong worktree
        → FAIL → gọi `error-analyzer` → fix → retry (max 3)
-     → cả layer xong → **dispatcher tự merge** (không spawn agent con): `merge --layer N` → verify tổng thể → ghi progress.json 1 lần (qua `progress-write.mjs`) → cleanup
+     → cả layer xong → **dispatcher tự merge** (không spawn agent con): `merge --layer N` → verify tổng thể → ghi progress.json 1 lần (qua `opencode-tools progress`) → cleanup
    → DevOps (.agent/devops.md) lo git init/CI-CD/deploy ở layer 0 + sau mỗi layer
    → hết layer/phase → `spec-validator` cross-check; hết phase → context-manager compact
    → hết LAYER CUỐI (initial build) → `spec-publisher` (.agent/spec-publish.md): sinh/cập nhật

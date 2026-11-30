@@ -12,9 +12,9 @@ Chạy quy trình `.agent/spec-publish.md` để bump version + sinh scope bàn 
 ## Báo danh dashboard (prompt-level)
 `/spec-publish` chạy trong session chính → **tự gọi** `enter`/`leave` (hook `Agent` không bắt được):
 ```bash
-node tools/agent-live.mjs enter --agent spec-publisher --role spec-publisher   # → Oracle, phase publishing
+opencode-tools agent-live enter --agent spec-publisher --role spec-publisher   # → Oracle, phase publishing
 # ... xong ...
-node tools/agent-live.mjs leave --agent spec-publisher
+opencode-tools agent-live leave --agent spec-publisher
 ```
 Lỗi/thiếu file này KHÔNG chặn flow.
 
