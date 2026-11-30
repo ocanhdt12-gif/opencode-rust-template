@@ -28,6 +28,10 @@ fn resolve_precedence_flag_over_config_over_default() {
     // default managed paths present
     assert!(r2.managed.contains(&".opencode".to_string()));
     assert!(r2.managed.contains(&"AGENTS.md".to_string()));
+    // state helpers are managed as files; the `tools` dir itself is not (protects vibe-studio)
+    assert!(r2.managed.contains(&"tools/agent-live.mjs".to_string()));
+    assert!(r2.managed.contains(&"tools/progress-write.mjs".to_string()));
+    assert!(!r2.managed.contains(&"tools".to_string()));
 }
 
 #[test]

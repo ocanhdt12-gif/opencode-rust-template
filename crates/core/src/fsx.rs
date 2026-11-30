@@ -11,7 +11,15 @@ use crate::Result;
 use std::path::Path;
 
 /// Paths the template owns and may overwrite during sync.
-pub const MANAGED_PATHS: &[&str] = &["AGENTS.md", ".agent/", ".opencode/", "scripts/", "skills/"];
+pub const MANAGED_PATHS: &[&str] = &[
+    "AGENTS.md",
+    ".agent/",
+    ".opencode/",
+    "scripts/",
+    "skills/",
+    "tools/agent-live.mjs",
+    "tools/progress-write.mjs",
+];
 
 /// Atomically write `contents` to `path` (temp + rename).
 ///

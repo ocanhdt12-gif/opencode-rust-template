@@ -166,11 +166,7 @@ pub fn run(args: Args) -> anyhow::Result<()> {
             let unit = dispatch::unit_of_task_id(&task)?;
             let base = base.unwrap_or_else(|| {
                 let (ok, out) = git_try(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);
-                if ok {
-                    out
-                } else {
-                    "HEAD".into()
-                }
+                if ok { out } else { "HEAD".into() }
             });
             let ib = dispatch::integration_branch(&unit);
             // ensure integration branch

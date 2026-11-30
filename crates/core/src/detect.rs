@@ -88,12 +88,12 @@ fn detect_package_manager(root: &Path, pkg: Option<&Value>) -> (Option<String>, 
             }
         }
     }
-    if manager.is_none() {
-        if let Some(Value::String(pm)) = pkg.and_then(|p| p.get("packageManager")) {
-            let name = pm.split('@').next().unwrap_or("");
-            if !name.is_empty() {
-                manager = Some(name.to_string());
-            }
+    if manager.is_none()
+        && let Some(Value::String(pm)) = pkg.and_then(|p| p.get("packageManager"))
+    {
+        let name = pm.split('@').next().unwrap_or("");
+        if !name.is_empty() {
+            manager = Some(name.to_string());
         }
     }
     (manager, lockfiles)

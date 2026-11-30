@@ -73,10 +73,10 @@ pub fn unit_branch_prefix(unit: &str) -> String {
 /// Resolve the unit name from a task id.
 /// `layer-1/task-03` → `layer-1`; `feature-x/phase-1/task-03` → `feature-x-phase-1`.
 pub fn unit_of_task_id(task_id: &str) -> crate::Result<String> {
-    if let Some(rest) = task_id.strip_prefix("layer-") {
-        if let Some(slash) = rest.find('/') {
-            return Ok(format!("layer-{}", &rest[..slash]));
-        }
+    if let Some(rest) = task_id.strip_prefix("layer-")
+        && let Some(slash) = rest.find('/')
+    {
+        return Ok(format!("layer-{}", &rest[..slash]));
     }
     // <scope>/phase-<N>/...
     if let Some(phase_pos) = task_id.find("/phase-") {
@@ -114,10 +114,10 @@ pub fn files_of_task(text: &str) -> Vec<String> {
         if !in_section {
             continue;
         }
-        if let Some(p) = parse_bullet_path(line) {
-            if !p.starts_with('#') {
-                files.push(p);
-            }
+        if let Some(p) = parse_bullet_path(line)
+            && !p.starts_with('#')
+        {
+            files.push(p);
         }
     }
     files
@@ -134,11 +134,7 @@ fn parse_bullet_path(line: &str) -> Option<String> {
         .take_while(|c| !c.is_whitespace() && *c != '`')
         .collect();
     let token = token.trim_matches('`').trim().to_string();
-    if token.is_empty() {
-        None
-    } else {
-        Some(token)
-    }
+    if token.is_empty() { None } else { Some(token) }
 }
 
 /// Split tasks into waves: tasks sharing a file never land in the same wave.

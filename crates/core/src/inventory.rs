@@ -39,7 +39,7 @@ pub fn read_profile(root: &Path) -> InventoryProfile {
             return InventoryProfile {
                 source_roots: vec!["src".to_string()],
                 package_manager: "npm".to_string(),
-            }
+            };
         }
     };
 
@@ -64,11 +64,7 @@ fn parse_source_roots(text: &str) -> Option<Vec<String>> {
         .map(|s| s.trim().trim_matches(|c| c == '"' || c == '\'').to_string())
         .filter(|s| !s.is_empty())
         .collect();
-    if roots.is_empty() {
-        None
-    } else {
-        Some(roots)
-    }
+    if roots.is_empty() { None } else { Some(roots) }
 }
 
 /// Extract `package_manager: <lowercase-letters>`.
@@ -81,11 +77,7 @@ fn parse_package_manager(text: &str) -> Option<String> {
         .chars()
         .take_while(|c| c.is_ascii_lowercase())
         .collect();
-    if val.is_empty() {
-        None
-    } else {
-        Some(val)
-    }
+    if val.is_empty() { None } else { Some(val) }
 }
 
 /// Recursively collect files under `dir`, skipping IGNORE_DIRS, visiting entries

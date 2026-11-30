@@ -115,7 +115,7 @@ opencode-tools perms --write    # ghi thật
 
 ### `sync` — đồng bộ với template canonical
 
-Chỉ ghi đè **managed paths** (`AGENTS.md`, `.agent/`, `.opencode/`, `scripts/`, `skills/`). Không đụng code,
+Chỉ ghi đè **managed paths** (`AGENTS.md`, `.agent/`, `.opencode/`, `scripts/`, `skills/`, 2 helper `tools/agent-live.mjs` + `tools/progress-write.mjs`). Không đụng code,
 spec, docs, `.env`, `package.json`… Nếu managed paths đang có thay đổi **chưa commit** → dừng, không ghi đè.
 
 ```sh

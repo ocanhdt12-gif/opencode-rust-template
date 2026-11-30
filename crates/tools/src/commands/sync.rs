@@ -108,10 +108,9 @@ pub fn run(args: Args) -> anyhow::Result<()> {
                 "--porcelain",
                 "--",
                 p,
-            ]) {
-                if !out.trim().is_empty() {
-                    dirty.push(p.clone());
-                }
+            ]) && !out.trim().is_empty()
+            {
+                dirty.push(p.clone());
             }
         }
         if !dirty.is_empty() {
@@ -138,6 +137,19 @@ pub fn run(args: Args) -> anyhow::Result<()> {
             src_path.to_string_lossy().to_string()
         };
         let dst_path = root.join(p);
+        // Single-file managed path whose parent dir is missing in the project
+        // (e.g. tools/agent-live.mjs): rsync cannot create the parent itself.
+        if !is_dir
+            && let Some(parent) = dst_path.parent()
+            && !parent.exists()
+        {
+            if args.dry_run {
+                log::info(&format!("\n📦 {p}\n   ➕ {p}"));
+                all.push(Change::Add(p.clone()));
+                continue;
+            }
+            std::fs::create_dir_all(parent)?;
+        }
         let dst = if is_dir {
             format!("{}/", dst_path.to_string_lossy())
         } else {
