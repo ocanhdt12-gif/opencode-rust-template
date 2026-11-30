@@ -8,6 +8,5 @@ description = "Shared library for opencode-rust-template tooling (config parsing
 
 [dependencies]
 anyhow.workspace = true
-thiserror.workspace = true
 serde.workspace = true
 serde_json.workspace = true
