@@ -21,3 +21,6 @@ Cargo.lock.orig
 # vibe-studio dashboard (lấy về khi cần — xem /dashboard), Node deps
 /tools/vibe-studio/
 node_modules/
+
+# git worktree-per-task của dispatch (tạm, dispatch cleanup tự xoá)
+/.worktrees/
