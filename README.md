@@ -346,11 +346,17 @@ Khi dựng dự án, DevOps agent dùng [`.agent/devops-rust.md`](.agent/devops-
 cargo fmt --all --check                                   # format
 cargo clippy --workspace --all-targets -- -D warnings     # lint (deny warnings)
 cargo build --workspace --release                         # build
-cargo nextest run --workspace                             # test (48 golden test) — giống CI
+cargo nextest run --workspace                             # test (51 golden test) — giống CI
 cargo test --workspace --doc                              # doctests
 cargo machete --with-metadata                             # dependency khai mà không dùng
 cargo deny check                                          # license / advisory / nguồn crate
 ```
+
+Công cụ tuỳ chọn (không nằm trong CI, hướng dẫn chi tiết ở [`skills/rust-guidelines/SKILL.md`](skills/rust-guidelines/SKILL.md) §6):
+
+- **`bacon`** — chạy check/clippy/nextest nền, tự lặp lại khi lưu file. Cấu hình sẵn ở [`bacon.toml`](bacon.toml), các job chạy đúng lệnh CI: `cargo install bacon --locked && bacon`.
+- **`cargo-mutants`** — mutation testing, kiểm test có bắt lỗi thật không. Cấu hình ở [`.cargo/mutants.toml`](.cargo/mutants.toml): `cargo mutants -f <file>`. Chậm nên **không** chạy mỗi push.
+- **Divan** — benchmark (`cargo bench`) khi cần đo hiệu năng; template **không kèm benchmark mặc định**.
 
 **Golden test** so output của mỗi tool với kỳ vọng từ bản `.mjs` cũ:
 
@@ -362,7 +368,7 @@ cargo deny check                                          # license / advisory /
 | `sync_golden` | 5 |
 | `dispatch_golden` | 9 |
 | `live_golden` | 6 |
-| `progress_golden` | 4 |
+| `progress_golden` | 7 |
 | `util_golden` (config · fsx · clock) | 5 |
 
 CI (`.github/workflows/ci.yml`) chạy đủ các bước trên mỗi push/PR — chạy local trước khi push để khỏi đỏ CI.
@@ -377,9 +383,10 @@ Logic thuần (parse, phân loại, chia wave) tách khỏi I/O nên test không
 opencode-rust-template/
 ├── Cargo.toml                     # workspace
 ├── rust-toolchain.toml            # stable + clippy + rustfmt
+├── bacon.toml                     # job bacon khớp lệnh CI (tuỳ chọn, dev loop)
 ├── crates/
 │   ├── core/                      # lib: config · detect · inventory · perms · sync · dispatch · live · progress · git · fsx · clock · log
-│   │   └── tests/                 # golden test (48)
+│   │   └── tests/                 # golden test (51)
 │   └── tools/                     # bin opencode-tools (8 subcommand)
 ├── .github/workflows/ci.yml       # fmt + clippy -D warnings + build + nextest + machete · audit + deny
 ├── docs/ARCHITECTURE.md           # kiến trúc chi tiết

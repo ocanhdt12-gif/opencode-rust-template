@@ -78,6 +78,71 @@ Project sinh từ `opencode-rust-template` mặc định dùng Rust. Skill này 
   ```
 - **Snapshot test (`insta`)** bổ sung cho golden test: `cargo insta review` xem diff output trực quan, dễ duyệt hơn so string tay — hợp output CLI/serde. `insta::assert_snapshot!(output)` / `assert_yaml_snapshot!`; snapshot lưu `tests/snapshots/`, commit cùng code.
 
+### Benchmark — Divan (chỉ khi cần đo hiệu năng)
+
+Template **không kèm benchmark mặc định** (không có Criterion hay harness nào). Cần đo thì dùng **Divan** `0.1.21`: API là một attribute, ít boilerplate, in bảng median/mean theo từng kích thước đầu vào.
+
+```toml
+# Cargo.toml của crate cần đo
+[dev-dependencies]
+divan = "0.1.21"
+
+[[bench]]
+name = "parse"       # file benches/parse.rs
+harness = false      # bắt buộc — Divan tự có main
+```
+
+```rust
+// benches/parse.rs
+fn main() {
+    divan::main();
+}
+
+#[divan::bench(args = [10, 100, 1000])]            // chạy lại với từng kích thước đầu vào
+fn parse_kv(n: usize) -> usize {
+    let input: String = (0..n).map(|i| format!("key{i}: value{i}\n")).collect();
+    divan::black_box(my_crate::parse_kv(divan::black_box(&input))).len()
+}
+```
+
+- Chạy: `cargo bench` (lọc theo tên: `cargo bench -- parse`). Đã chạy thử trong project mẫu (Rust 1.99): ra bảng fastest/median/mean theo 3 kích thước.
+- `cargo clippy --workspace --all-targets` vẫn biên dịch cả `benches/` nên CI bắt lỗi build của bench; `cargo nextest` **không** chạy bench.
+- Số đo phụ thuộc máy: **không** so giữa máy dev và runner CI, **không** đưa ngưỡng thời gian vào CI gate (flaky). Dùng để so trước/sau trên cùng máy.
+- Lưu ý khi chọn: bản `0.1.21` phát hành 04/2025, ít cập nhật gần đây.
+
+### Mutation testing — cargo-mutants (khi cần chứng minh test có bắt lỗi thật)
+
+`cargo-mutants` 27.1.0 sửa code từng chỗ nhỏ (đổi `+` thành `-`, thay hàm bằng giá trị mặc định, xoá `!`…) rồi chạy test. Test vẫn xanh = mutant
+**MISSED** = chỗ test yếu. Cấu hình ở `.cargo/mutants.toml` (dùng nextest, test cả workspace).
+
+```sh
+cargo install cargo-mutants --locked        # build ~vài phút
+cargo mutants --list -f crates/core/src/x.rs   # xem sẽ thử những mutant nào, không chạy
+cargo mutants -f crates/core/src/x.rs -j 2     # chạy 1 file; báo cáo ở mutants.out/ (missed.txt = chỗ test yếu)
+```
+
+- **Chậm**: mỗi mutant = build + chạy toàn bộ test (template này có 603 mutant; 34 mutant của `progress.rs` mất vài phút ở `-j 2`).
+  Vì vậy **không đưa vào CI mỗi push**. Chạy theo file/PR khi sửa logic quan trọng, hoặc khi bên test yêu cầu mutation verify (`risk: high`).
+- Cách đọc kết quả: `caught` tốt · `missed` = viết thêm test bắt đúng dòng đó rồi chạy lại · `unviable` = mutant không biên dịch được, bỏ qua · `timeout` = coi như đã bị bắt.
+- Đã dùng thật trên `crates/core/src/progress.rs`: lần 1 **8 missed / 34** (giá trị `since` mặc định, `round` dạng chuỗi cũ, giữ `null`) →
+  thêm 3 test → lần 2 **0 missed** (33 caught, 1 unviable).
+- Không cố đạt 100% ở mọi file: bỏ qua mutant vô nghĩa (log/in ra màn hình) bằng `exclude_re` trong `.cargo/mutants.toml`, và đừng sửa code chỉ để test xanh.
+
+### Dev loop — Bacon (tuỳ chọn, dành cho người code)
+
+`bacon.toml` có sẵn ở root: `bacon` chạy `cargo check/clippy/nextest` **nền**, tự chạy lại mỗi lần lưu file → thấy lỗi ngay lúc code.
+Job `clippy` / `nextest` / `doctest` chạy **đúng lệnh CI**, nên xanh ở đây = xanh trên CI.
+
+```sh
+cargo install bacon --locked       # hoặc: cargo binstall bacon
+bacon                              # TUI, job mặc định = clippy (phím t = nextest, c = check)
+bacon nextest -- <tên test>        # chạy 1 test
+bacon --headless -j clippy         # không giao diện, in ra stdout (đã chạy thử với bacon 3.26.0)
+```
+
+- Agent và CI **không cần** bacon, vẫn gọi thẳng `cargo`. Đây là tiện ích cho người.
+- Cargo < 1.100 in cảnh báo `ignoring registry.global-min-publish-age`, bacon đếm thành "1 warning" dù code sạch. Nâng cargo ≥ 1.100 là hết.
+
 ## 7. Verify commands (chuẩn, đưa vào project-config)
 
 Chạy trước khi báo xong, theo thứ tự:

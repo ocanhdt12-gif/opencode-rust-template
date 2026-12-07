@@ -1,0 +1,39 @@
+#:schema https://dystroy.org/bacon/.bacon.schema.json
+
+# bacon = chạy cargo check/clippy/test NỀN, tự chạy lại mỗi lần lưu file → thấy lỗi ngay lúc code.
+# Cài: `cargo install bacon --locked` (hoặc `cargo binstall bacon`). Chạy: `bacon` (TUI) hoặc `bacon <job>`.
+# Các job dưới đây chạy ĐÚNG lệnh CI (.github/workflows/ci.yml) nên xanh ở đây = xanh trên CI.
+# Agent/CI KHÔNG cần bacon: vẫn gọi thẳng cargo như bình thường. Chế độ không giao diện: `bacon --headless -j <job>`.
+# Tài liệu: https://dystroy.org/bacon/config/
+
+default_job = "clippy"
+env.CARGO_TERM_COLOR = "always"
+
+# Kiểm nhanh (không build đầy đủ)
+[jobs.check]
+command = ["cargo", "check", "--workspace", "--all-targets"]
+need_stdout = false
+
+# = bước "Clippy (deny warnings)" của CI
+[jobs.clippy]
+command = ["cargo", "clippy", "--workspace", "--all-targets", "--", "-D", "warnings"]
+need_stdout = false
+
+# = bước "Test (nextest)" của CI. Chạy 1 test: `bacon nextest -- <tên test>`
+[jobs.nextest]
+command = ["cargo", "nextest", "run", "--workspace", "--hide-progress-bar", "--failure-output", "final"]
+need_stdout = true
+analyzer = "nextest"
+
+# = bước "Doctests" của CI (nextest không chạy doctest)
+[jobs.doctest]
+command = ["cargo", "test", "--workspace", "--doc"]
+need_stdout = true
+
+[jobs.doc]
+command = ["cargo", "doc", "--workspace", "--no-deps"]
+need_stdout = false
+
+[keybindings]
+c = "job:check"
+t = "job:nextest"

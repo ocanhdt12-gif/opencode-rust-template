@@ -1,0 +1,6 @@
+# cargo-mutants — kiểm test CÓ THẬT SỰ bắt lỗi không: sửa code (đổi `+`→`-`, thay hàm trả `Default`...) rồi chạy test;
+# test vẫn xanh = "missed" = chỗ test yếu. Chạy: `cargo mutants -f <file>` (xem docs trong skills/rust-guidelines §6).
+# Chậm (mỗi mutant = build + chạy test) nên KHÔNG đưa vào CI mỗi push; chạy khi bên test yêu cầu mutation verify (risk: high).
+test_tool = "nextest"      # dùng cùng runner với CI (cargo nextest run)
+test_workspace = true      # test cả workspace cho mỗi mutant, không chỉ package chứa file bị sửa
+minimum_test_timeout = 60  # giây; mutant làm test treo bị tính là "timeout" (= đã bị bắt)

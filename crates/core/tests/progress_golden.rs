@@ -114,3 +114,58 @@ fn parse_rules() {
     );
     assert_eq!(progress::task_id_of(&json!(" ")), None);
 }
+
+// ── Added after `cargo mutants -f crates/core/src/progress.rs` reported 8 missed mutants ──
+
+#[test]
+fn normalize_completed_upgrades_legacy_round_strings() {
+    let list = json!([
+        {"task": "a", "round": "2"},
+        {"task": "b", "round": "not-a-number"},
+        {"task": "c", "round": 3}
+    ]);
+    let out = progress::normalize_completed(Some(&list));
+    assert_eq!(out[0], json!({"task": "a", "round": 2}));
+    assert_eq!(out[1], json!({"task": "b"}), "unparseable round is dropped");
+    assert_eq!(out[2], json!({"task": "c", "round": 3}));
+}
+
+#[test]
+fn normalize_blocked_keeps_valid_since_and_defaults_the_rest() {
+    let list = json!([
+        {"task": "a", "reason": "r", "since": "S"},
+        {"task": "b", "since": null},
+        {"task": "c", "since": false},
+        {"task": "d", "since": ""},
+        "e",
+        {"task": "a", "reason": "dup"}
+    ]);
+    let out = progress::normalize_blocked(Some(&list), "NOW");
+    assert_eq!(out.len(), 5, "duplicate task dropped");
+    assert_eq!(out[0], json!({"task": "a", "reason": "r", "since": "S"}));
+    for (i, id) in [(1, "b"), (2, "c"), (3, "d"), (4, "e")] {
+        assert_eq!(out[i]["task"], id);
+        assert_eq!(
+            out[i]["since"], "NOW",
+            "{id}: null/false/empty since falls back to now"
+        );
+        assert_eq!(out[i]["reason"], "không rõ lý do");
+    }
+}
+
+#[test]
+fn apply_normalises_untouched_arrays_but_leaves_null_alone() {
+    // legacy plain strings are upgraded even when the command does not touch the arrays
+    let mut p = obj(json!({"completedTasks": ["a"], "blockedTasks": ["x"]}));
+    progress::apply(&mut p, &Cmd::ClearInProgress, "NOW").unwrap();
+    assert_eq!(p["completedTasks"], json!([{"task": "a"}]));
+    assert_eq!(
+        p["blockedTasks"],
+        json!([{"task": "x", "reason": "không rõ lý do", "since": "NOW"}])
+    );
+    // an explicit null stays null — it must not turn into []
+    let mut q = obj(json!({"completedTasks": null, "blockedTasks": null}));
+    progress::apply(&mut q, &Cmd::ClearInProgress, "NOW").unwrap();
+    assert_eq!(q["completedTasks"], Value::Null);
+    assert_eq!(q["blockedTasks"], Value::Null);
+}
