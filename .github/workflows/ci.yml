@@ -58,6 +58,11 @@ jobs:
   security:
     name: supply-chain audit + deny
     runs-on: ubuntu-latest
+    # rustsec/audit-check đăng kết quả lên check-run → cần checks: write.
+    # Thiếu quyền này thì chỉ cần có 1 cảnh báo (vd crate bị yank) là step đỏ với lỗi 403.
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v4
 
