@@ -114,6 +114,15 @@ Không rõ intent → hỏi 1 câu ngắn để phân loại, đừng đoán.
 
 1. **Classify ADDITIVE / MODIFY / REMOVE** trước khi code.
 2. Requirement mơ hồ → **hỏi lại**, không tự chọn giả định lớn.
+2b. **Tính năng / tool / luồng xử lý lạ (kiểu blackbox) → tìm GitHub trước khi tự viết, chỉ khi có công cụ tìm.**
+   Chỉ áp dụng cho số ít trường hợp: tính năng, thư viện/tool hoặc luồng xử lý **chưa quen và không nắm bên trong**
+   (định dạng/parser lạ, sync/realtime, auth/thanh toán, thuật toán chuyên biệt). Việc thường gặp hoặc đã quen → bỏ qua.
+   Khi áp dụng: tìm vài dự án open-source làm đúng việc (`gh search repos "<từ khoá>"` nếu `gh` đã đăng nhập, hoặc
+   `curl "https://api.github.com/search/repositories?q=<từ khoá>&sort=stars"` — không cần token, có sẵn license và `pushed_at`),
+   so 2–3 cách tiếp cận, ghi lựa chọn + lý do + link vào task rồi mới code.
+   Trước khi chép code hoặc thêm dependency: kiểm **license** (tránh GPL/AGPL nếu dự án không tương thích),
+   **độ bảo trì** (`pushed_at`, issue mở) và theo `skills/security`.
+   **Không có công cụ tìm GitHub (hoặc offline) → bỏ qua; không bịa tên dự án từ trí nhớ.**
 3. Đổi behavior/scope → cập nhật **spec delta** hoặc ghi rõ lý do không cần.
 3b. **★ TỰ ĐỘNG Spec Publisher** (`.agent/spec-publish.md`): sau spec delta → bump `spec_version` + ghi `spec/updates/` + `spec/CHANGELOG.md` + sinh `spec/test-scope/current.json` (tăng `scopeVersion`) cho template test. Không chờ user nhắc.
 4. Tạo `tasks/feature-<slug>/phase-<N>-task-<NN>.md` khi nhiều bước hoặc có risk.
