@@ -156,8 +156,8 @@
             │         ┌──────────────┐
             ▼         │ Error        │
      ┌──────────┐    │ Analyzer     │
-     │ Commit   │    │ → fix        │
-     │ → Review │    │ → retry ACT  │
+     │ Review   │    │ → fix        │
+     │ → Commit │    │ → retry ACT  │
      └──────────┘    └──────────────┘
 ```
 
@@ -269,11 +269,11 @@ Nếu command chưa cấu hình hoặc repo chưa có app code/API/web/test, ghi
 > 🎯 **Phạm vi verify (không chạy thừa):** chạy test/lint/typecheck của **phần đã sửa** trước (lọc theo file/pattern nếu runner hỗ trợ); chạy lại lệnh đã PASS chỉ khi code đã đổi sau lần chạy đó. **Full suite + build toàn repo chạy 1 lần**: dispatcher ở bước merge (verify TỔNG THỂ); task đơn (không worktree) thì 1 lần ở cuối task. Ngoại lệ: task đổi shared code / API contract / schema / config build → builder tự chạy full 1 lần trước khi bàn giao reviewer. Reviewer chỉ chạy phần diff đụng, không chạy lại full.
 
 ### 5. Evaluate
-- **ALL PASS** → Commit (trong worktree của builder) → gọi subagent `reviewer` (`.opencode/agent/reviewer.md`) review độc lập
+- **ALL PASS** → gọi subagent `reviewer` (`.opencode/agent/reviewer.md`) review độc lập (working tree chưa commit, reviewer đọc `git diff`) → **Reviewer PASS mới Commit** (trong worktree của builder)
 - **FAIL** → gọi `error-analyzer` (`.agent/error-analyzer.md`) → fix → Retry from ACT
 - **3 retries fail** → Mark task as BLOCKED → báo về dispatcher → Notify human
 
-> ⚡ **Builder (chạy song song):** commit trong worktree của mình, review riêng task của mình, rồi **báo PASS/BLOCKED về** — **KHÔNG** tự ghi `.context/progress.json`, **KHÔNG** tự merge về nhánh chính. Dispatcher lo gom.
+> ⚡ **Builder (chạy song song):** review riêng task của mình, Reviewer PASS mới commit trong worktree của mình, rồi **báo PASS/BLOCKED về** — **KHÔNG** tự ghi `.context/progress.json`, **KHÔNG** tự merge về nhánh chính. Dispatcher lo gom.
 
 ### 6. Context Hygiene
 Sau mỗi task PASS:
@@ -309,7 +309,7 @@ Sau khi **layer CUỐI hoàn thành — initial build xong** (mọi task của m
 
 ## Commit Convention
 
-After task passes tests:
+After task passes tests **và Reviewer PASS**:
 ```bash
 git add {relevant files only}
 git commit -m "feat(<feature|bug>-<slug>): phase-<N>-task-<NN> {short description}"
@@ -391,7 +391,7 @@ Trước khi mark task DONE:
 2. **Không skip tests** — mỗi task phải có test theo đúng loại (xem Test Strategy)
 3. **Đọc error-memory TRƯỚC khi code** — tránh lặp lỗi cũ
 4. **Max 3 retries** — sau đó đánh BLOCKED
-5. **Commit ngay khi PASS** — tạo rollback point
+5. **Commit ngay khi Reviewer PASS** (không commit trước review) — tạo rollback point
 6. **Không sửa code ngoài scope** — chỉ touch files trong task definition (worktree cô lập đã chặn vật lý, nhưng vẫn phải tự giới hạn đúng scope để merge sạch)
 10. **Builder không ghi state/không merge** — chỉ dispatcher ghi `progress.json` (qua `opencode-tools progress`) + gom branch. Conflict lúc merge → ghi `error-memory.md`, cho task đó chạy lại tuần tự.
 7. **Dùng response helper chung** — MỌI API response phải đi qua `ok()`/`fail()`. Không bao giờ viết tay `res.json({token, user})` hay format tùy ý.
