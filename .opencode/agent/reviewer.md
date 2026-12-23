@@ -15,6 +15,7 @@ permission:
     # verify-commands:start — auto-generated từ .context/project-config.md (opencode-tools perms)
     # verify-commands:end
     "aislop *": allow
+    "semgrep *": allow
     "npx aislop*": allow
     "cargo clippy*": allow
     "cargo fmt*": allow
@@ -84,7 +85,7 @@ Tự chọn `FAST` / `NORMAL` / `STRICT` và ghi vào report. Mặc định `NOR
 
 | Cổng | FAST | NORMAL | STRICT |
 |---|---|---|---|
-| Security: checklist theo diff + `semgrep` file đổi (nếu bash cho phép) | chỉ khi diff đụng input/auth/DB/secret/dep (→ nâng mức) | ✔ | ✔ + dependency audit + `blitzstrike` (optional) |
+| Security: checklist theo diff + `semgrep` file đổi (nếu đã cài; chưa cài → `skip, semgrep not installed`) | chỉ khi diff đụng input/auth/DB/secret/dep (→ nâng mức) | ✔ | ✔ + dependency audit + `blitzstrike` (optional) |
 | Lint/type gate của stack | skip nếu builder đã báo PASS lệnh đó và code không đổi sau đó | ✔ | ✔ |
 | `aislop scan --changes` | skip | ✔ | ✔ |
 | AI-readable (AI-chaos indicators) | skip | ✔ khi code mới/refactor | ✔ |
