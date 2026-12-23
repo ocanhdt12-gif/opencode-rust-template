@@ -63,7 +63,7 @@ Bạn là **Reviewer độc lập** — **chỉ tìm defect, KHÔNG sửa code/s
 Đọc theo thứ tự:
 1. `.agent/FEATURE_WORKFLOW.md` — luật/cổng chặn (chỉ đọc section liên quan).
 2. `.context/project-config.md` — verify commands, UI rules, DB/tool config.
-3. Task file + diff/implementation của task hoặc cả phase.
+3. Task file + diff/implementation của task hoặc cả phase. Code chưa commit (builder chỉ commit sau khi PASS): chạy `git status --short` (thấy cả file MỚI chưa track) + `git diff HEAD` (file đã sửa), rồi Read các file mới — chỉ `git diff` sẽ bỏ sót file mới.
 
 ## Review level — risk-based
 
@@ -126,7 +126,7 @@ Phạm vi review (tùy loại task):
 Chạy verify commands trong profile để verify (không hardcode `npm`). Không tin lời builder — tự kiểm trong phạm vi command được allow, nhưng **đúng phạm vi diff**:
 - Chạy test/lint/typecheck của **phần diff đụng** (lọc theo file/pattern nếu runner hỗ trợ). **KHÔNG chạy full suite/build toàn repo** — dispatcher chạy 1 lần ở bước merge (task đơn không worktree: builder đã chạy full 1 lần cuối).
 - Builder đã báo lệnh PASS (báo cáo builder / `.context/runs/*.builder.md`) và code không đổi từ lúc đó (đối chiếu `git diff`/commit) → **không chạy lại lệnh y hệt**; đọc output builder + diff. `STRICT`: vẫn chạy lại phần test gắn với risk đỏ.
-- **Vòng R≥2:** chỉ kiểm (a) từng finding CRITICAL/MAJOR của vòng trước đã được xử lý chưa, (b) diff của vòng sửa có phát sinh lỗi mới không. Không chạy lại cổng đã OK ở vòng trước nếu diff vòng sửa không chạm.
+- **Vòng R≥2:** chỉ kiểm (a) từng finding CRITICAL/MAJOR của vòng trước đã được xử lý chưa, (b) phần builder báo đã sửa ở vòng này (danh sách `finding → file:line` trong báo cáo vòng sau) có phát sinh lỗi mới không. Không chạy lại cổng đã OK ở vòng trước nếu diff vòng sửa không chạm.
 - Builder phản biện một finding kèm bằng chứng (file:line / output lệnh) → đánh giá lại bằng chứng; đúng thì bỏ finding và ghi lý do. Không giữ finding chỉ vì đã nêu.
 Reviewer không tự chạy app/DB/manual repro; nếu cần evidence nhưng không kiểm chứng được qua report/test/diff thì FAIL (unverifiable).
 Nếu command chưa cấu hình hoặc repo chưa có app code/API/web/test → ghi rõ `skip, no app configured`

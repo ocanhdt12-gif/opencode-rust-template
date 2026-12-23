@@ -19,6 +19,7 @@
 ## Flow
 1. **Đọc hết** `spec/changes/*.md` (bỏ `_TEMPLATE.md`, bỏ `BACKLOG.md` — file tracking, không phải change, bỏ file `status != pending`, bỏ `archive/`).
    - Không có file pending → báo "không có change nào chờ" và dừng.
+   - File có dòng BACKLOG `in_progress` = đang xử lý (chat tự vào) hoặc bị ngắt: chỉ tiếp tục khi `activeWorkItem` trong `.context/progress.json` không trỏ tới nó (tránh xử lý trùng); đang chạy → báo user, không chạy lại.
 2. **Validate** từng file: có yêu cầu + acceptance. Thiếu → hỏi user, KHÔNG tự bịa requirement.
 3. **Gọi subagent `change-request`** cho từng change (gộp nếu cùng mục tiêu/scope — ghi rõ lý do). Agent:
    - **Classify**: ADDITIVE / MODIFY / REMOVE / BUG

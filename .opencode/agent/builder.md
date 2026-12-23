@@ -64,6 +64,7 @@ Quy tắc bắt buộc:
   Full suite + build toàn repo: dispatcher chạy 1 lần ở bước merge — trừ khi task đổi shared code/API contract/schema/config build thì tự chạy full 1 lần trước khi bàn giao reviewer.
 - **Việc ngoài task:** thấy việc đáng làm khác → liệt kê ở mục `Ngoài scope` cuối completion report, KHÔNG làm.
 - **Nhận FAIL từ reviewer:** tự kiểm từng finding với code/test thật. Finding đúng → sửa tối thiểu. Finding sai/không áp dụng → phản biện ngắn kèm bằng chứng (file:line hoặc output lệnh) trong report vòng sau, KHÔNG sửa mù cho xong; không tự kiểm được → làm theo reviewer. Suy xét độc lập, không tự nhận lỗi chỉ vì bị chê.
+  Báo cáo vòng sau liệt kê **mỗi finding một dòng**: `sửa @file:line` hoặc `phản biện: <bằng chứng>` — reviewer vòng R≥2 chỉ kiểm theo danh sách này (code chưa commit nên không tách được diff của riêng vòng sửa).
 - Ghi file đổi + kết quả test vào completion report.
 - Với bug task: **original repro còn tái hiện = chưa hoàn thành**. Không được trả `Task completed: yes`
   nếu repro status là `FAIL`, `BLOCKED`, hoặc chưa verify. Phải tiếp tục diagnose/fix trong cùng task

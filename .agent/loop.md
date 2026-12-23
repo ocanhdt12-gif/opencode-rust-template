@@ -269,7 +269,7 @@ Nếu command chưa cấu hình hoặc repo chưa có app code/API/web/test, ghi
 > 🎯 **Phạm vi verify (không chạy thừa):** chạy test/lint/typecheck của **phần đã sửa** trước (lọc theo file/pattern nếu runner hỗ trợ); chạy lại lệnh đã PASS chỉ khi code đã đổi sau lần chạy đó. **Full suite + build toàn repo chạy 1 lần**: dispatcher ở bước merge (verify TỔNG THỂ); task đơn (không worktree) thì 1 lần ở cuối task. Ngoại lệ: task đổi shared code / API contract / schema / config build → builder tự chạy full 1 lần trước khi bàn giao reviewer. Reviewer chỉ chạy phần diff đụng, không chạy lại full.
 
 ### 5. Evaluate
-- **ALL PASS** → gọi subagent `reviewer` (`.opencode/agent/reviewer.md`) review độc lập (working tree chưa commit, reviewer đọc `git diff`) → **Reviewer PASS mới Commit** (trong worktree của builder)
+- **ALL PASS** → gọi subagent `reviewer` (`.opencode/agent/reviewer.md`) review độc lập (working tree chưa commit: reviewer đọc `git status --short` + `git diff HEAD` + file mới) → **Reviewer PASS mới Commit** (trong worktree của builder)
 - **FAIL** → gọi `error-analyzer` (`.agent/error-analyzer.md`) → fix → Retry from ACT
 - **3 retries fail** → Mark task as BLOCKED → báo về dispatcher → Notify human
 
