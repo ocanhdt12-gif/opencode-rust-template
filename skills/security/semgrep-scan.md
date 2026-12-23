@@ -2,7 +2,7 @@
 
 Run a Semgrep static analysis scan on the codebase to catch security vulnerabilities, bugs, and risky patterns before commit.
 
-> **BẮT BUỘC:** Chạy scan này trên mọi task liên quan input handling, auth, database, hoặc trước khi commit bất kỳ code mới nào.
+> **BẮT BUỘC:** Chạy scan này trên mọi task liên quan input handling, auth, database, hoặc dependency/secret; reviewer `FAST` chỉ chạy khi diff đụng các mục đó, `NORMAL`+ luôn chạy trên file đổi.
 
 ## When to Use
 

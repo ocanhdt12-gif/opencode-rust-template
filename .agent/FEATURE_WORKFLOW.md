@@ -214,6 +214,6 @@ không fail workflow và không tự hardcode lệnh.
 ## 8. Human checkpoints
 
 1. **Trước khi code** feature lớn → duyệt phase/task plan.
-2. **Hết mỗi phase** → tóm tắt (task done, test, review) → chờ user.
+2. **Hết mỗi phase/layer** → tóm tắt (task done, test, bảng `task | level | verdict | verify`, và dòng `phase review: <đã chạy | skipped (<lý do>)>`) → chờ user.
 3. **Trước deploy** → chờ user approve production.
 4. **Khi bị block** (≥3 retry / không reproduce / nghi ngờ kiến trúc) → dừng, báo user.

@@ -89,6 +89,7 @@ Quy tắc bắt buộc:
 - `Glob`/`Grep` tối đa **≤ 15 lần** cho một task; empty/non-zero → chuyển hướng hoặc báo blocker, không lặp lại.
 - **Trước khi kết thúc:** ghi summary ngắn vào `.context/runs/<type>-<slug>-<phaseTask>.builder.md`
   (đã làm gì, vì sao, còn dở gì) để session sau resume không phải redo mù.
+  Kèm mục `Verify`: lệnh đã chạy + kết quả + trạng thái code lúc chạy (HEAD hash hoặc `working tree`) — reviewer dựa vào đây để khỏi chạy lại lệnh y hệt.
 
 Trả về:
 - **Mở đầu bằng `Agent: builder`** (attribution bắt buộc — session handoff dò theo agent này).
