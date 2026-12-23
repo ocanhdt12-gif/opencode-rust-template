@@ -1,7 +1,7 @@
 # /change — Xử lý change request sau initial build (agent `change-request`)
 
 > **MỌI thay đổi — feature mới (thêm/sửa/xoá) + fix bug — đi qua MỘT agent duy nhất: `change-request`.**
-> `/change` là cửa vào: đọc hết file trong `spec/changes/` rồi gọi agent.
+> Chat yêu cầu/bug bình thường (không gõ lệnh) **tự vào agent này**. `/change` dùng để xử lý các file đã có sẵn trong `spec/changes/` rồi gọi agent.
 
 ## Cách dùng
 ```
@@ -12,7 +12,7 @@
 ```
 
 ## Auto-intake (backlog)
-- **Yêu cầu/bug user chat trong maintenance mode** (không gõ lệnh) → **KHÔNG code ngay**: tạo dòng trong `spec/changes/BACKLOG.md` (status `pending`) + copy `_TEMPLATE.md` thành `spec/changes/YYYY-MM-DD-<slug>.md` (điền yêu cầu + acceptance từ lời user; thiếu → hỏi ngắn 1 lần, không bịa). Báo user: "✅ Đã ghi backlog: <tiêu đề> — gõ `/change` để xử lý".
+- **Yêu cầu/bug user chat trong maintenance mode** (không gõ lệnh) → **tự chạy, không cần gõ `/change`**: tạo dòng trong `spec/changes/BACKLOG.md` (status `in_progress`) + copy `_TEMPLATE.md` thành `spec/changes/YYYY-MM-DD-<slug>.md` (điền yêu cầu + acceptance từ lời user; thiếu → hỏi ngắn 1 lần, không bịa), rồi gọi `change-request` theo Flow bên dưới (bước 3). Vẫn dừng ở ⏸ user duyệt plan trước khi code.
 - `/change --list` → đọc `BACKLOG.md`, liệt kê cột Trạng thái (cái nào `done`/chưa).
 - Xử lý xong 1 change (status `done` + chuyển `archive/`) → **cập nhật dòng tương ứng** trong `BACKLOG.md`: `in_progress` (khi bắt đầu) → `done` + ngày xong. Không xoá dòng done.
 

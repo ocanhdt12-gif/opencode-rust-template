@@ -12,7 +12,7 @@ steps: 40
 Wrapper gọi `.agent/change-request.md`. Đây là agent **duy nhất** cho thay đổi hậu-build.
 
 ## Khi nào gọi
-- `/change` (đọc `spec/changes/`) · `/bug <mô tả>` · `/feature <mô tả>`
+- User chat yêu cầu/bug bình thường sau khi build xong (tự động, không cần gõ lệnh) · `/change` (đọc `spec/changes/`) · `/bug <mô tả>` · `/feature <mô tả>`
 - Bất kỳ yêu cầu thêm/sửa/xoá feature hoặc fix bug **sau khi project đã build xong lần đầu**.
 
 ## Việc phải làm

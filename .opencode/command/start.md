@@ -78,5 +78,5 @@ Luồng gọi binary `opencode-tools` (detect · perms · dispatch · sync). Tr�
 ## Ghi chú
 - `/start` = **một** cửa vào cho lần đầu dựng dự án; cả chuỗi tự chạy, user chỉ duyệt ở checkpoint.
 - `/spec-init`, `/brainstorm`, `/design`, `/graph` vẫn tồn tại để **chạy tay/chạy lại** khi cần — không bắt buộc trong `/start`.
-- Sau khi dự án build xong: mọi thay đổi đi qua `/change` (agent `change-request`), không chạy lại `/start`.
+- Sau khi dự án build xong: user chat yêu cầu/bug bình thường → tự vào agent `change-request` (không cần gõ `/change`), không chạy lại `/start`.
 - HARD-GATE: không code trước khi design approve; không chạy layer N+1 trước khi layer N PASS + user approve.

@@ -4,8 +4,8 @@
 > Feature mới (thêm/sửa/xoá) **và** fix bug đều là **change request** — một agent duy nhất xử lý: `change-request`.
 
 ## Cách dùng
-1. **User chat yêu cầu/bug trong maintenance mode** → agent **tự động** ghi vào `BACKLOG.md` (trạng thái `pending`) + tạo file `spec/changes/YYYY-MM-DD-<slug>.md` (copy `_TEMPLATE.md`). User không cần tạo tay.
-2. Chạy `/change` — command đọc **hết** file pending trong thư mục này rồi gọi agent `change-request`
+1. **User chat yêu cầu/bug trong maintenance mode** → agent **tự động** ghi vào `BACKLOG.md` (`in_progress`) + tạo file `spec/changes/YYYY-MM-DD-<slug>.md` (copy `_TEMPLATE.md`) rồi **chạy luôn** agent `change-request` (dừng ⏸ duyệt plan trước khi code). User không cần tạo tay, không cần gõ lệnh.
+2. `/change` chỉ cần khi muốn xử lý các file `pending` có sẵn (viết tay/còn tồn) — command đọc **hết** file pending trong thư mục này rồi gọi agent `change-request`
 
 ```
 /change              → xử lý TẤT CẢ file pending trong spec/changes/
@@ -15,7 +15,7 @@
 
 ## Vòng đời 1 change file
 ```
-pending ──/change──► agent change-request (classify → spec delta → task → build/review)
+pending/in_progress ──(chat tự động hoặc /change)──► agent change-request (classify → spec delta → task → build/review)
    │
    └──► status: done  →  chuyển sang spec/changes/archive/  →  cập nhật BACKLOG.md (done + ngày xong)
 ```

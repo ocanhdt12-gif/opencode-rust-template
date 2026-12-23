@@ -3,7 +3,7 @@
 > This is the **always-loaded entry point**. Read it before acting on any request.
 > 🚀 **Start dự án = `/start`** — chuỗi **chạy LIÊN TỤC, tự chuyển bước**: **đọc spec** (`/spec-init` nếu chưa có) → **brainstorm** (clear yêu cầu + design doc + config) → **design** (design spec + tokens) → **graph** (chia layer/task) → **loop** (DevOps lo git/CI-CD/deploy).
 > **Không cần gõ lại lệnh mỗi bước** — agent tự chạy tiếp; chỉ **DỪNG ở human checkpoint** (duyệt/confirm/duyệt plan) rồi chờ anh reply "ok".
-> ⭐ **Sau khi build xong, MỌI thay đổi đi qua MỘT agent: `change-request`** (feature mới + fix bug). Cửa vào: **`/change`** (đọc hết `spec/changes/*.md`), hoặc `/bug` / `/feature`. `/bug-check` chỉ soi read-only.
+> ⭐ **Sau khi build xong, MỌI thay đổi đi qua MỘT agent: `change-request`** (feature mới + fix bug). **Cứ chat yêu cầu/bug bình thường — tự vào agent này, không cần gõ lệnh** (có thể gõ `/bug` / `/feature` / `/change` nếu muốn). `/bug-check` chỉ soi read-only.
 > Workflow chi tiết: `.agent/FEATURE_WORKFLOW.md`. Giá trị project → `.context/project-config.md` (do brainstorm ghi, không điền tay).
 > Lệnh con `/brainstorm`, `/design`, `/graph` là **manual override** (chạy tay khi muốn chạy lại/update 1 bước); trong `/start` chúng không bắt user gọi.
 
@@ -20,7 +20,7 @@
 | "soi/kiểm tra màn", "cảm giác nhiều lỗi nhưng không rõ" | **Bug discovery / sweep** → `/bug-check` — READ-ONLY, KHÔNG fix |
 | "thêm/sửa/bỏ/xóa tính năng", "change/update feature" | **Change Request (ADDITIVE/MODIFY/REMOVE)** → agent `change-request` · `/change` (hoặc `/feature`) |
 | thay đổi đã ghi sẵn trong `spec/changes/` (hoặc trong `spec/changes/BACKLOG.md`) | **`/change`** — đọc hết file pending → agent `change-request` |
-| yêu cầu/bug hậu-build user chat bình thường (mode `maintenance`, KHÔNG gõ lệnh) | **Auto-intake → backlog**: tạo dòng `spec/changes/BACKLOG.md` + change doc `spec/changes/YYYY-MM-DD-<slug>.md` (pending) → báo user "✅ Đã ghi vào backlog — gõ `/change` để xử lý". KHÔNG code ngay |
+| yêu cầu/bug hậu-build user chat bình thường (mode `maintenance`, KHÔNG gõ lệnh) | **Tự vào `change-request`**: ghi dòng `spec/changes/BACKLOG.md` (`in_progress`) + change doc `spec/changes/YYYY-MM-DD-<slug>.md` rồi chạy luôn flow (classify → spec delta → plan → ⏸ user duyệt plan → build/review). User KHÔNG cần gõ `/change` |
 | "bắt đầu project", "start", "đưa repo vào pipeline", "khởi tạo dự án" | **Start** → `/start` — chuỗi chạy LIÊN TỤC: đọc spec → brainstorm → design → graph → loop (tự chuyển bước, chỉ dừng ở checkpoint) |
 | "project cũ chưa có spec", "dựng spec từ code", thừa kế codebase | **Spec Init (reverse-engineer)** → `/spec-init` — đọc code → dựng spec + scope (chạy 1 lần đầu) |
 | "config dự án", "setup thông tin", "brainstorm", "clear yêu cầu", sửa branch/package/verify commands/DB/models/deploy | **Brainstorm** → `/brainstorm` — đọc spec/code → clear yêu cầu + design doc + ghi `.context/project-config.md` |
@@ -36,7 +36,7 @@
 
 Không rõ intent → hỏi 1 câu ngắn để phân loại, đừng đoán.
 
-> **Auto-intake backlog (bắt buộc trong maintenance mode):** mọi yêu cầu/bug rõ ràng user gửi qua chat — kể cả dạng nói tự nhiên không gõ lệnh — agent **tự động** ghi vào `spec/changes/BACKLOG.md` + tạo change doc pending rồi báo user gõ `/change` để xử lý tiếp. **Không** gọi builder/code ngay khi chỉ là yêu cầu mới chưa xử lý.
+> **Tự vào `change-request` (bắt buộc trong maintenance mode):** mọi yêu cầu/bug rõ ràng user gửi qua chat — kể cả dạng nói tự nhiên không gõ lệnh — agent **tự động** ghi `spec/changes/BACKLOG.md` + tạo change doc rồi gọi agent `change-request` xử lý ngay. **Vẫn dừng ở ⏸ user duyệt plan trước khi code**; không tự coi là "bug nhỏ, sửa luôn". Yêu cầu mơ hồ → hỏi 1 câu ngắn, không bịa. `/change` chỉ cần khi muốn xử lý file pending có sẵn (viết tay/còn tồn) hoặc `--list`.
 
 ### Phân biệt command
 
@@ -45,7 +45,7 @@ Không rõ intent → hỏi 1 câu ngắn để phân loại, đừng đoán.
 | `/start` | **Khởi tạo dự án (lần đầu)** | Chuỗi chạy **LIÊN TỤC, tự chuyển bước**: đọc spec (`/spec-init` nếu chưa có) → brainstorm → design → graph → loop. Chỉ **DỪNG ở human checkpoint** (không bắt user gõ lại lệnh). Sau khi build xong → dùng `/change` |
 | `/graph` | **Chia layer/task** cho initial build (manual override — tự chạy trong `/start`) | Đọc spec + design → sinh `tasks/<slug>/layer-{N}-task-{NN}.md` + layer-plan diagram + update `progress.json`. Chạy tay khi chạy lại/điều chỉnh kế hoạch |
 | `/design` | **Design spec + tokens** cho project có UI (manual override — tự chạy trong `/start`) | Đọc spec + brainstorm → hỏi design reference → sinh design tokens + `.context/design-spec.md`. Confirm tokens với user trước khi chia layer |
-| `/change` | **Cửa vào chính cho thay đổi hậu-build** | Đọc hết `spec/changes/*.md` pending → gọi agent `change-request`. Không có file → báo "không có change chờ". |
+| `/change` | **Xử lý file pending có sẵn** (chat thường đã tự vào `change-request`, không cần gõ) | Đọc hết `spec/changes/*.md` pending → gọi agent `change-request`. Không có file → báo "không có change chờ". |
 | `/bug-check` | Khu vực/màn mơ hồ, "cảm giác nhiều lỗi" | **READ-ONLY** — soi, liệt kê defect vào `tasks/bug-<slug>/scan.md`, **dừng chờ user chọn**. Không sửa, không commit. |
 | `/bug` | **Một bug đã biết** hoặc list bug đã xác nhận | Cửa vào → agent `change-request` (class BUG): root cause → task → builder → reviewer → **★ Spec Publisher (sinh test-scope/current.json)** → progress → commit-first |
 | `/feature` | Thêm/sửa/bỏ tính năng | Cửa vào → agent `change-request` (class ADDITIVE/MODIFY/REMOVE): spec delta → **★ Spec Publisher (bump version + spec/updates/ + test-scope/current.json)** → phase/task → builder/reviewer/spec-validator |
