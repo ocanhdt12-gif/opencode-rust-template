@@ -58,7 +58,8 @@ Classify → Spec delta → Spec Validator → Phase/Task → Human duyệt plan
 - **Không tự chạy task/phase tiếp theo** khi chưa qua checkpoint (`FEATURE_WORKFLOW.md` §8).
 
 ### 3.7 Phase Review
-- Sau khi cả phase PASS: `spec-validator` cross-check "đã build đúng & đủ so với spec delta".
+- **Chỉ khi Phase Review bắt buộc** (`.agent/reviewer.md` §Phase Review: phase có task STRICT / ≥5 task / phase cuối của feature-change / user yêu cầu); không bắt buộc → ghi `phase review: skipped (<lý do>)` ở checkpoint rồi sang Doc Impact.
+- Sau khi cả phase PASS (và Phase Review bắt buộc): `spec-validator` cross-check "đã build đúng & đủ so với spec delta".
 - PASS → xác định Doc Impact & Reconcile (`FEATURE_WORKFLOW.md` §6) trước khi phase done/checkpoint; không impact → ghi `no doc impact`.
   GAP/FAIL → quay lại bổ sung trong task/phase liên quan; không set phase `done`.
 
@@ -69,7 +70,7 @@ Classify → Spec delta → Spec Validator → Phase/Task → Human duyệt plan
 ### 3.9 Progress (bắt buộc)
 - Update `.context/progress.json`: thêm/cập nhật entry trong `features[]`, set `activeWorkItem`.
 - Trước khi set feature/phase/task `done`, phải có acceptance PASS, verify commands PASS/skip có lý do,
-  Reviewer PASS, Spec Validator PASS khi hết phase, và hoàn tất Doc Impact & Reconcile (`FEATURE_WORKFLOW.md` §6) hoặc ghi `no doc impact`.
+  Reviewer PASS, Spec Validator PASS khi hết phase (nếu Phase Review bắt buộc), và hoàn tất Doc Impact & Reconcile (`FEATURE_WORKFLOW.md` §6) hoặc ghi `no doc impact`.
   Trạng thái `done`/progress/doc-impact này phải nằm trong close-out commit; progress/task file không cần biết SHA của commit đang được tạo.
 - Nếu test/check/review/spec status là `FAIL`, `BLOCKED`, hoặc unknown → không set `done`.
 - Commit/push: xem `.agent/workflows/state-commit.md` §2.8 (commit-first sau PASS; default staging-direct push `target_branch`, feature branch chỉ khi user yêu cầu).

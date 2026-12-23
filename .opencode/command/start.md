@@ -58,7 +58,7 @@ Luồng gọi binary `opencode-tools` (detect · perms · dispatch · sync). Tr�
        → FAIL → gọi `error-analyzer` → fix → retry (max 3)
      → cả layer xong → **dispatcher tự merge** (không spawn agent con): `merge --layer N` → verify tổng thể → ghi progress.json 1 lần (qua `opencode-tools progress`) → cleanup
    → DevOps (.agent/devops.md) lo git init/CI-CD/deploy ở layer 0 + sau mỗi layer
-   → hết layer/phase → `spec-validator` cross-check; hết phase → context-manager compact
+   → hết layer/phase → `spec-validator` cross-check **chỉ khi** layer có task STRICT / ≥5 task / layer cuối (`.agent/reviewer.md` §Phase Review; còn lại ghi `phase review: skipped`); hết phase → context-manager compact
    → hết LAYER CUỐI (initial build) → `spec-publisher` (.agent/spec-publish.md): sinh/cập nhật
      `spec/test-scope/current.json` (`trigger: initial-build`, scopeVersion +1) + `spec/CHANGELOG.md`
    → ⏸ checkpoint sau mỗi layer → layer 1 → … (Layer N+1 chỉ unlock khi Layer N PASS + user approve)

@@ -83,7 +83,7 @@ Khi có work item, có thể mở rộng trong `features[]` / `bugs[]`:
 
 ### Review report
 - Task reviewer report phải đúng tên: `.context/review-reports/<feature|bug>-<slug>-phase-<N>-task-<NN>-round-<R>-review.md`.
-- Phase-level/spec-validator report khi hết phase: `.context/review-reports/<feature|bug>-<slug>-phase-<N>-round-<R>-review.md` (kèm hậu tố `-spec` nếu là spec-validator).
+- Phase-level/spec-validator report khi hết phase (chỉ khi Phase Review bắt buộc — `.agent/reviewer.md` §Phase Review): `.context/review-reports/<feature|bug>-<slug>-phase-<N>-round-<R>-review.md` (kèm hậu tố `-spec` nếu là spec-validator).
 - Pre-plan spec validation (trước khi chia phase/task): `.context/review-reports/feature-<slug>-spec-validation.md`.
 - Quy tắc `round-<R>`: luôn ghi rõ vòng (1, 2, …); không gộp nhiều vòng vào một file; rerun cùng round sau khi bị cancel → **ghi đè** (không tạo file trùng).
 - Trước khi set status `done`: kiểm tra report tồn tại bằng slug/path. Không có report → **KHÔNG đóng việc**.

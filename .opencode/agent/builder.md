@@ -60,6 +60,10 @@ Quy tắc bắt buộc:
   (375/768/1280, không h-scroll, touch ≥44px, `100dvh`, table scroll/card, ảnh không tràn) trước khi bàn giao.
 - Chạy **đúng verify commands** trong profile trước khi báo xong. Không hardcode `npm`/`pnpm`/Prisma.
   Nếu project chưa cấu hình stack/app code → hỏi hoặc ghi `skip, no app configured`.
+  **Phạm vi:** chạy test/lint/typecheck của phần đã sửa (lọc theo file/pattern nếu runner hỗ trợ); không chạy lại lệnh đã PASS khi code chưa đổi.
+  Full suite + build toàn repo: dispatcher chạy 1 lần ở bước merge — trừ khi task đổi shared code/API contract/schema/config build thì tự chạy full 1 lần trước khi bàn giao reviewer.
+- **Việc ngoài task:** thấy việc đáng làm khác → liệt kê ở mục `Ngoài scope` cuối completion report, KHÔNG làm.
+- **Nhận FAIL từ reviewer:** tự kiểm từng finding với code/test thật. Finding đúng → sửa tối thiểu. Finding sai/không áp dụng → phản biện ngắn kèm bằng chứng (file:line hoặc output lệnh) trong report vòng sau, KHÔNG sửa mù cho xong; không tự kiểm được → làm theo reviewer. Suy xét độc lập, không tự nhận lỗi chỉ vì bị chê.
 - Ghi file đổi + kết quả test vào completion report.
 - Với bug task: **original repro còn tái hiện = chưa hoàn thành**. Không được trả `Task completed: yes`
   nếu repro status là `FAIL`, `BLOCKED`, hoặc chưa verify. Phải tiếp tục diagnose/fix trong cùng task

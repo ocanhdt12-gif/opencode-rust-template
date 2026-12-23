@@ -54,12 +54,13 @@ Không rõ intent → hỏi 1 câu ngắn. **Không tự phân loại thành "ch
 
 Áp dụng khi diff/phase có code phù hợp; reviewer ghi kết quả từng gate vào report.
 Repo chưa cài tool / không có app code / không áp dụng → ghi `N/A` hoặc `skip <lý do>`, **không** fail workflow oan.
+Mức `FAST`/`NORMAL`/`STRICT` quyết định gate nào chạy — xem bảng "Cổng theo mức" ở `.opencode/agent/reviewer.md`.
 
 | Skill | Ai chạy | Gate |
 |---|---|---|
 | `cargo clippy` + `cargo fmt` | Builder + Reviewer, task đụng Rust | `cargo clippy --all-targets -- -D warnings`; warning mới → FAIL. Bổ trợ `aislop` (mùi nội dung) |
-| `skills/open-code-review/SKILL.md` | Reviewer, task code change | `ocr review`/`ocr delegate`; **CRITICAL** (XSS/SQLi/NPE/thread-safety) → FAIL, ≥3 MAJOR → FAIL. Chưa cài `ocr` → ghi chú, không chặn PASS |
-| `skills/ai-readable-codebase/SKILL.md` | Reviewer mọi phase + Builder khi viết mới | AI-chaos indicators **≥3 → FAIL**; code mới đổi luồng chính phải cập nhật `README.md`/`ARCHITECTURE.md` |
+| `skills/open-code-review/SKILL.md` | Reviewer STRICT (optional), task code change | `ocr review`/`ocr delegate`; **CRITICAL** (XSS/SQLi/NPE/thread-safety) → FAIL, ≥3 MAJOR → FAIL. Chưa cài `ocr` → ghi chú, không chặn PASS |
+| `skills/ai-readable-codebase/SKILL.md` | Reviewer NORMAL+ (code mới/refactor) + Builder khi viết mới | AI-chaos indicators **≥3 → FAIL**; code mới đổi luồng chính phải cập nhật `README.md`/`ARCHITECTURE.md` |
 | (N/A cho Rust desktop/mobile) | Reviewer + DevOps, task/web public-facing | thiếu `llms.txt`/`robots.txt`/`sitemap.xml` hoặc chặn AI crawlers → **MAJOR → FAIL** |
 | `skills/impeccable/SKILL.md` | Builder Phase 3 UI (optional) | sketch screen → prompt lưu `.context/design-spec.md`; **không bắt buộc** mỗi task |
 | `skills/blitzstrike/SKILL.md` | Reviewer Phase 2 STRICT (optional) | pentest live trên môi trường được phép; chỉ finding **STRIKE-validated** mới tính FAIL; chưa cài/không môi trường → bỏ qua |
@@ -101,7 +102,7 @@ Repo chưa cài tool / không có app code / không áp dụng → ghi `N/A` ho�
 - **UI**: responsive 375/768/1280; a11y; đo contrast; không slop (skills UI).
 - **Progress bắt buộc**: mọi thay đổi trạng thái bug/feature → update `.context/progress.json`.
 - **Close-out report gate**: trước status `done`, grep/check `.context/review-reports/` theo slug và đúng tên
-  `<feature|bug>-<slug>-phase-<N>-task-<NN>-round-<R>-review.md` cho task review; phase/spec-validator review dùng
+  `<feature|bug>-<slug>-phase-<N>-task-<NN>-round-<R>-review.md` cho task review; phase/spec-validator review (chỉ khi Phase Review bắt buộc — `.agent/reviewer.md` §Phase Review; bỏ qua thì ghi `phase review: skipped (<lý do>)` ở checkpoint, không cần report) dùng
   `<feature|bug>-<slug>-phase-<N>-round-<R>-review.md`. Với feature, kiểm tra thêm report pre-plan
   `feature-<slug>-spec-validation.md`. Không có report → status `blocked`, không commit/push.
 - **Commit gate**: sau Reviewer PASS + Doc Impact/Reconcile + report gate, set progress/task status `done`
@@ -195,6 +196,7 @@ không fail workflow và không tự hardcode lệnh.
   shared service/hook/component/API client/cache key/navigation; payment/subscription/entitlement;
   import/export/report; cron/background job/webhook; security/token/session/password/upload/file access;
   root cause chưa rõ; logic quan trọng thiếu test.
+- **Gate nào chạy ở mức nào:** bảng "Cổng theo mức" trong `.opencode/agent/reviewer.md` (nguồn duy nhất — đừng nhân bản sang file khác).
 - Report bắt buộc có: `Review level`, `Reason`, `Blast radius`, `Verify commands + result`,
   `Findings`, `Verdict PASS/FAIL`.
 

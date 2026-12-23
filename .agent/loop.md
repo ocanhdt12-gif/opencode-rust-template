@@ -107,7 +107,7 @@
 5. opencode-tools dispatch cleanup --layer N  (xoá worktree + branch tạm)
    → nếu khai `worktree_teardown_cmd`, script chạy hook đó TRƯỚC khi xoá (drop DB tạm / dọn .env.local riêng)
    → opencode-tools agent-live clear   (resets agents-live.json về rỗng)
-6. → context-manager compact (bước 7 cũ) → HUMAN CHECKPOINT → layer N+1.
+6. → Phase Review CÓ ĐIỀU KIỆN (`.agent/reviewer.md` §Phase Review: chỉ khi layer có task STRICT / ≥5 task / layer cuối; còn lại ghi `phase review: skipped (<lý do>)`) → context-manager compact (bước 7 cũ) → HUMAN CHECKPOINT → layer N+1.
 ```
 
 > 📺 **`agents-live.json` là file DISPLAY, không phải state.** `progress.json` vẫn là source of truth.
@@ -265,6 +265,8 @@ Task type checklist:
 ```
 
 Nếu command chưa cấu hình hoặc repo chưa có app code/API/web/test, ghi `skip, no app configured` thay vì tự đoán `npm`/`pnpm`.
+
+> 🎯 **Phạm vi verify (không chạy thừa):** chạy test/lint/typecheck của **phần đã sửa** trước (lọc theo file/pattern nếu runner hỗ trợ); chạy lại lệnh đã PASS chỉ khi code đã đổi sau lần chạy đó. **Full suite + build toàn repo chạy 1 lần**: dispatcher ở bước merge (verify TỔNG THỂ); task đơn (không worktree) thì 1 lần ở cuối task. Ngoại lệ: task đổi shared code / API contract / schema / config build → builder tự chạy full 1 lần trước khi bàn giao reviewer. Reviewer chỉ chạy phần diff đụng, không chạy lại full.
 
 ### 5. Evaluate
 - **ALL PASS** → Commit (trong worktree của builder) → gọi subagent `reviewer` (`.opencode/agent/reviewer.md`) review độc lập
